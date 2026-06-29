@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="寶寶手帳" />
+<meta name="theme-color" content="#ffb3c1" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="icon" href="icon.svg" />
+<title>寶寶手帳</title>
+<style>
+  :root{
+    --pink:#ff8fab; --pink-soft:#ffd6e0; --bg:#fff5f7; --card:#ffffff;
+    --ink:#3a3a3a; --muted:#9a8d92; --line:#f0dde3; --blue:#7cc0e8; --green:#7bc99a;
+    --amber:#f0b860; --red:#e87a7a; --shadow:0 2px 10px rgba(255,143,171,.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; font-size:16px;
+    padding-bottom:calc(70px + env(safe-area-inset-bottom));
+  }
+  header{
+    background:linear-gradient(135deg,#ffb3c1,#ff8fab); color:#fff;
+    padding:calc(14px + env(safe-area-inset-top)) 16px 14px; position:sticky; top:0; z-index:50;
+    box-shadow:0 2px 8px rgba(255,143,171,.3);
+  }
+  header h1{margin:0; font-size:19px; font-weight:700; display:flex; align-items:center; gap:8px;}
+  header .sub{font-size:13px; opacity:.95; margin-top:3px;}
+  main{padding:14px 14px 20px; max-width:680px; margin:0 auto;}
+  .tab-page{display:none; animation:fade .25s ease;}
+  .tab-page.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .card{background:var(--card); border-radius:16px; padding:15px; margin-bottom:13px; box-shadow:var(--shadow);}
+  .card h2{margin:0 0 10px; font-size:16px; display:flex; align-items:center; gap:7px;}
+  .card h3{margin:14px 0 8px; font-size:14px; color:var(--muted);}
+
+  label{display:block; font-size:13px; color:var(--muted); margin:8px 0 4px;}
+  input,select,textarea{
+    width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:11px;
+    font-size:16px; background:#fff; color:var(--ink); font-family:inherit;
+  }
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--pink);}
+  textarea{resize:vertical; min-height:60px;}
+  .row{display:flex; gap:9px;} .row>*{flex:1;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    border:none; border-radius:11px; padding:12px 14px; font-size:15px; font-weight:600;
+    background:var(--pink); color:#fff; cursor:pointer; width:100%; font-family:inherit;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn.ghost{background:#fff; color:var(--pink); border:1.5px solid var(--pink-soft);}
+  .btn.gray{background:#f3eef0; color:var(--muted);}
+  .btn.sm{padding:8px 12px; font-size:14px; width:auto;}
+  .btn.danger{background:var(--red);}
+  .btn.blue{background:var(--blue);}
+
+  .pill{display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600;}
+  .pill.done{background:#e3f5ea; color:#3a9c63;}
+  .pill.over{background:#fde6e6; color:var(--red);}
+  .pill.soon{background:#fff2dc; color:#c98a16;}
+  .pill.up{background:#eef4f9; color:#5a93bd;}
+
+  .quick-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:6px;}
+  .quick-btn{background:#fff0f4; border:1.5px solid var(--pink-soft); color:var(--pink); border-radius:12px; padding:12px 4px; font-size:15px; font-weight:700; cursor:pointer; text-align:center;}
+  .quick-btn:active{background:var(--pink-soft);}
+  .quick-btn.alt{background:#eef4f9; border-color:#d4e6f3; color:#5a93bd;}
+  .quick-btn.alt:active{background:#d4e6f3;}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px;}
+  .stat{background:#fff7f9; border-radius:13px; padding:11px 8px; text-align:center;}
+  .stat .num{font-size:21px; font-weight:800; color:var(--pink);}
+  .stat .lbl{font-size:11px; color:var(--muted); margin-top:2px;}
+
+  .log-item,.vac-item,.list-item{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line);}
+  .log-item:last-child,.vac-item:last-child,.list-item:last-child{border-bottom:none;}
+  .log-ico{width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0;}
+  .log-main{flex:1; min-width:0;}
+  .log-main .t{font-weight:600; font-size:15px;}
+  .log-main .d{font-size:12px; color:var(--muted);}
+  .log-time{font-size:13px; color:var(--muted); white-space:nowrap;}
+  .x-btn{background:none; border:none; color:#d9c4cb; font-size:20px; padding:2px 6px; cursor:pointer; line-height:1;}
+  .cdot{width:13px; height:13px; border-radius:50%; display:inline-block; vertical-align:middle; margin-right:5px; border:1px solid rgba(0,0,0,.12);}
+
+  .vac-item .vac-info{flex:1;}
+  .vac-item .vac-name{font-weight:600; font-size:14.5px;}
+  .vac-item .vac-meta{font-size:12px; color:var(--muted); margin-top:1px;}
+  .vac-check{width:26px; height:26px; flex-shrink:0; accent-color:var(--green);}
+  .vac-date{width:138px; flex-shrink:0; padding:7px 8px; font-size:13px;}
+  .vac-dates{display:flex; gap:10px; margin-top:7px; flex-wrap:wrap;}
+  .vac-dates label{display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--muted); margin:0;}
+  .vac-dates input{width:128px; padding:6px 7px; font-size:12.5px; border-radius:9px;}
+
+  /* 紀錄照片 */
+  .log-thumb{margin-top:6px;}
+  .log-thumb img{width:64px; height:64px; object-fit:cover; border-radius:10px; cursor:pointer; border:1px solid var(--line);}
+  .log-thumb .ph{display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:10px; background:#f3eef0; color:var(--muted); font-size:12px;}
+  #photoPreview img{max-width:120px; max-height:120px; border-radius:10px; vertical-align:middle; margin-right:8px; border:1px solid var(--line);}
+
+  table.ref{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.ref th,table.ref td{padding:9px 6px; text-align:center; border-bottom:1px solid var(--line);}
+  table.ref th{color:var(--muted); font-weight:600; font-size:12px;}
+  table.ref tr.now{background:#fff0f4;}
+  table.ref tr.now td:first-child{font-weight:700; color:var(--pink);}
+
+  .stage{border-left:4px solid var(--pink-soft); padding:3px 0 3px 12px; margin-bottom:14px;}
+  .stage.now{border-color:var(--pink); background:#fff7f9; border-radius:0 12px 12px 0; padding:10px 12px;}
+  .stage .stage-h{font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .stage .stage-h .age{font-size:12px; color:var(--muted); font-weight:500;}
+  .stage ul{margin:7px 0 0; padding-left:18px;}
+  .stage li{margin:3px 0; font-size:13.5px;}
+  .stage .tag{font-size:11px; background:#fde9ef; color:var(--pink); padding:2px 7px; border-radius:10px;}
+
+  .empty{text-align:center; color:var(--muted); font-size:13px; padding:18px 0;}
+  .note{font-size:12px; color:var(--muted); background:#fffaf0; border:1px solid #ffeccc; border-radius:10px; padding:9px 11px; margin-top:8px;}
+  .note.warn{background:#fdeeee; border-color:#f5cccc; color:#b85c5c;}
+  .hero{background:linear-gradient(135deg,#fff,#fff0f4); text-align:center;}
+  .hero .name{font-size:22px; font-weight:800;}
+  .hero .age-big{font-size:14px; color:var(--pink); font-weight:700; margin-top:2px;}
+  .hero .meta{font-size:12.5px; color:var(--muted); margin-top:6px;}
+
+  /* 提醒倒數 */
+  .cd-big{font-size:34px; font-weight:800; text-align:center; color:var(--pink); letter-spacing:1px; font-variant-numeric:tabular-nums;}
+  .cd-big.over{color:var(--red);}
+  .cd-sub{text-align:center; font-size:12.5px; color:var(--muted); margin:2px 0 10px;}
+
+  /* 排便色卡 */
+  .swatches{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:6px;}
+  .swatch{border:2px solid #eee; border-radius:12px; padding:8px 3px; text-align:center; cursor:pointer; font-size:11px; background:#fff;}
+  .swatch .dot{width:30px; height:30px; border-radius:50%; margin:0 auto 4px; border:1px solid rgba(0,0,0,.12);}
+  .swatch.sel{border-color:var(--pink); background:#fff0f4;}
+  .swatch.warnc .lbl{color:var(--red); font-weight:700;}
+
+  /* 庫存 */
+  .badge{display:inline-block; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:600;}
+  .badge.cold{background:#e7f1fb; color:#3f86c4;}
+  .badge.freeze{background:#e9edfb; color:#5566c4;}
+  .badge.room{background:#fff2e6; color:#cc8a3a;}
+
+  /* 圖表分段 */
+  .seg{display:inline-flex; background:#f3eef0; border-radius:10px; padding:3px; gap:3px;}
+  .seg button{border:none; background:none; padding:5px 14px; border-radius:8px; font-size:13px; color:var(--muted); font-family:inherit; cursor:pointer;}
+  .seg button.on{background:#fff; color:var(--pink); font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .chart-info{font-size:12.5px; color:var(--muted); margin-top:6px; text-align:center;}
+
+  /* 親餵計時 */
+  .bf-clock{font-size:32px; font-weight:800; text-align:center; color:var(--pink); font-variant-numeric:tabular-nums; margin:2px 0 6px;}
+  .bf-timer{display:flex; gap:10px;}
+  .bf-side{flex:1; border:2px solid var(--pink-soft); background:#fff0f4; color:var(--pink); border-radius:14px; padding:14px 4px; font-size:17px; font-weight:700; cursor:pointer; text-align:center;}
+  .bf-side.run{background:var(--pink); color:#fff; border-color:var(--pink);}
+
+  /* 生長曲線圖例 */
+  .legend{display:flex; justify-content:center; gap:13px; font-size:11.5px; color:var(--muted); margin-top:4px; flex-wrap:wrap;}
+  .legend i{display:inline-block; width:14px; height:0; border-top:2px solid; vertical-align:middle; margin-right:3px;}
+
+  /* 警訊清單 */
+  .emerg{background:#fdeeee; border:1px solid #f3caca; border-radius:12px; padding:10px 12px; margin:2px 0 8px; font-size:13px; color:#b85c5c;}
+  .emerg b{color:var(--red);}
+  .warnlist{list-style:none; margin:6px 0 0; padding:0;}
+  .warnlist li{position:relative; padding:8px 6px 8px 28px; font-size:13.5px; border-bottom:1px solid #f6e6e6; line-height:1.45;}
+  .warnlist li:before{content:'⚠️'; position:absolute; left:2px; top:8px; font-size:13px;}
+  .warnlist li:last-child{border-bottom:none;}
+
+  /* 待辦連結 */
+  .tlink{font-size:11.5px; color:var(--blue); margin-top:2px;}
+
+  nav.tabbar{position:fixed; bottom:0; left:0; right:0; background:#fff; display:flex; box-shadow:0 -2px 12px rgba(0,0,0,.06); padding-bottom:env(safe-area-inset-bottom); z-index:60;}
+  nav.tabbar button{flex:1; background:none; border:none; padding:8px 2px 6px; cursor:pointer; color:var(--muted); font-family:inherit;}
+  nav.tabbar button .ic{font-size:21px; display:block;}
+  nav.tabbar button .tx{font-size:10.5px; margin-top:2px;}
+  nav.tabbar button.active{color:var(--pink);}
+  nav.tabbar button.active .tx{font-weight:700;}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px">
+    <h1>🍼 寶寶手帳</h1>
+    <button id="babySwitcher" onclick="toggleBabyMenu()" style="display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.22); border:none; color:#fff; padding:6px 11px; border-radius:20px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; max-width:60%">
+      <span id="swDot" style="width:11px; height:11px; border-radius:50%; background:#fff; flex-shrink:0"></span>
+      <span id="swName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap">寶寶</span>
+      <span style="font-size:11px">▾</span>
+    </button>
+  </div>
+  <div id="babyMenu" style="display:none; position:absolute; right:14px; top:calc(100% - 6px); background:#fff; color:var(--ink); border-radius:14px; box-shadow:0 6px 22px rgba(0,0,0,.18); padding:6px; min-width:200px; max-width:280px; z-index:80"></div>
+  <div class="sub" id="headerSub">記錄寶寶的每一天</div>
+</header>
+
+<main>
+  <!-- ============ 寶寶 ============ -->
+  <section class="tab-page active" id="page-baby">
+    <div class="card hero" id="babyHero"></div>
+    <div class="card">
+      <h2>👶 基本資料</h2>
+      <label>寶寶暱稱</label>
+      <input id="b-name" placeholder="例如：小寶" />
+      <div class="row">
+        <div><label>性別</label><select id="b-gender"><option value="">—</option><option>男寶寶</option><option>女寶寶</option></select></div>
+        <div><label>血型</label><select id="b-blood"><option value="">—</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>出生日期</label><input type="date" id="b-bdate" /></div>
+        <div><label>出生時間</label><input type="time" id="b-btime" /></div>
+      </div>
+      <div class="row">
+        <div><label>出生體重(kg)</label><input type="number" step="0.01" id="b-weight" placeholder="3.2" /></div>
+        <div><label>身長(cm)</label><input type="number" step="0.1" id="b-height" placeholder="50" /></div>
+        <div><label>頭圍(cm)</label><input type="number" step="0.1" id="b-head" placeholder="34" /></div>
+      </div>
+      <label>備註（過敏、特殊狀況…）</label>
+      <textarea id="b-note" placeholder="可記錄出生醫院、注意事項等"></textarea>
+      <div style="margin-top:12px"><button class="btn" onclick="saveBaby()">💾 儲存資料</button></div>
+      <div style="margin-top:9px"><button class="btn ghost" style="color:var(--red); border-color:#f3caca" onclick="onDelBaby()">🗑️ 刪除此寶寶</button></div>
+    </div>
+    <div class="card">
+      <h2>📏 生長紀錄</h2>
+      <div class="row">
+        <div><label>日期</label><input type="date" id="m-date" /></div>
+        <div><label>體重kg</label><input type="number" step="0.01" id="m-w" /></div>
+        <div><label>身高cm</label><input type="number" step="0.1" id="m-h" /></div>
+        <div><label>頭圍cm</label><input type="number" step="0.1" id="m-c" /></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn ghost" onclick="addMeasure()">＋ 新增一筆</button></div>
+      <div id="measureList" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2>📈 生長曲線（百分位）</h2>
+      <div style="text-align:center; margin-bottom:6px">
+        <span class="seg">
+          <button id="gsegW" class="on" onclick="setGrowth('weight')">體重</button>
+          <button id="gsegH" onclick="setGrowth('height')">身高</button>
+        </span>
+      </div>
+      <div id="growthWrap"></div>
+      <div class="legend">
+        <span><i style="border-color:#c9b3e0"></i>P3</span>
+        <span><i style="border-color:#ff8fab"></i>P50中位</span>
+        <span><i style="border-color:#7cc0e8"></i>P97</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8556d;vertical-align:middle;margin-right:3px"></span>寶寶</span>
+      </div>
+      <div class="chart-info" id="growthInfo"></div>
+      <div class="note">參考 WHO 兒童生長標準（近似值）。落在 P3–P97 多屬正常，趨勢比單點更重要；有疑慮請諮詢兒科醫師。</div>
+    </div>
+  </section>
+
+  <!-- ============ 紀錄 ============ -->
+  <section class="tab-page" id="page-log">
+    <div class="card" id="reminderCard">
+      <h2>🔔 下次餵奶提醒</h2>
+      <div class="cd-big" id="cdBig">--:--</div>
+      <div class="cd-sub" id="rmSub"></div>
+      <label>餵奶間隔</label>
+      <select id="intervalSel" onchange="setInterval2(this.value)">
+        <option value="1.5">每 1.5 小時</option><option value="2">每 2 小時</option>
+        <option value="2.5">每 2.5 小時</option><option value="3">每 3 小時</option>
+        <option value="3.5">每 3.5 小時</option><option value="4">每 4 小時</option>
+      </select>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost sm" id="notifyBtn" onclick="toggleNotify()">🔔 開啟通知</button>
+        <button class="btn blue sm" onclick="addFeedAlarm()">📅 加入手機鬧鐘</button>
+      </div>
+      <div class="note">「開啟通知」會在 App 開著（或剛切到背景）時提醒。要在完全關閉時也響，請按「加入手機鬧鐘」，它會把下一次餵奶時間加進你手機的行事曆／鬧鐘。</div>
+    </div>
+
+    <div class="card">
+      <h2>🤱 親餵計時</h2>
+      <div class="bf-clock" id="bfClock">00:00</div>
+      <div class="bf-timer">
+        <div class="bf-side" id="bfL" onclick="bfStart('左')">左邊</div>
+        <div class="bf-side" id="bfR" onclick="bfStart('右')">右邊</div>
+      </div>
+      <div class="cd-sub" id="bfNext" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>🍼 快速記錄餵奶</h2>
+      <div class="quick-grid">
+        <div class="quick-btn" onclick="quickMilk(30)">30cc</div>
+        <div class="quick-btn" onclick="quickMilk(60)">60cc</div>
+        <div class="quick-btn" onclick="quickMilk(90)">90cc</div>
+        <div class="quick-btn" onclick="quickMilk(120)">120cc</div>
+        <div class="quick-btn" onclick="quickMilk(150)">150cc</div>
+        <div class="quick-btn" onclick="quickMilk(180)">180cc</div>
+        <div class="quick-btn" onclick="quickMilk(210)">210cc</div>
+        <div class="quick-btn" onclick="quickMilk('custom')">其他</div>
+      </div>
+      <h3>其他快速記錄</h3>
+      <div class="quick-grid">
+        <div class="quick-btn alt" onclick="quickLog('尿布','尿尿')">💧 尿尿</div>
+        <div class="quick-btn alt" onclick="quickLog('尿布','大便')">💩 大便</div>
+        <div class="quick-btn alt" onclick="quickLog('哭鬧','')">😢 哭鬧</div>
+        <div class="quick-btn alt" onclick="quickLog('睡眠','入睡')">😴 睡覺</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📝 詳細記錄</h2>
+      <div class="row">
+        <div><label>時間</label><input type="datetime-local" id="l-time" /></div>
+        <div><label>類型</label>
+          <select id="l-type" onchange="onTypeChange()">
+            <option value="餵奶">🍼 餵奶</option>
+            <option value="尿布">🧷 換尿布</option>
+            <option value="排便">💩 排便(顏色)</option>
+            <option value="睡眠">😴 睡眠</option>
+            <option value="哭鬧">😢 哭鬧</option>
+            <option value="親餵">🤱 親餵</option>
+            <option value="體溫">🌡️ 體溫</option>
+            <option value="用藥">💊 用藥</option>
+            <option value="副食品">🥣 副食品</option>
+            <option value="備註">📌 備註</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div id="amountWrap"><label id="l-amount-lbl">數值 (cc)</label><input type="number" step="0.1" id="l-amount" placeholder="例如 120" /></div>
+        <div><label>說明</label><input id="l-detail" placeholder="可留空" /></div>
+      </div>
+      <div id="stoolPicker" style="display:none">
+        <label>大便顏色（對照嬰兒大便辨識卡）</label>
+        <div class="swatches" id="stoolNormal"></div>
+        <div class="swatches" id="stoolWarn" style="margin-top:8px"></div>
+        <div class="note warn">⚠️ 白色、灰白色、淺黃陶土色大便可能是膽道閉鎖等異常，請盡快就醫並拍照給醫師（出生 60 天內尤其重要）。</div>
+      </div>
+      <div id="photoRow" style="margin-top:8px">
+        <label>📷 附上照片（可選，會自動壓縮）</label>
+        <input type="file" accept="image/*" capture="environment" id="l-photo" onchange="onPhotoPick(event)" style="font-size:13px; padding:8px" />
+        <div id="photoPreview" style="margin-top:6px"></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn" onclick="addLog()">＋ 加入紀錄</button></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 當日紀錄</h2>
+      <input type="date" id="log-day" onchange="renderLogs()" />
+      <div class="stat-grid" style="margin:12px 0">
+        <div class="stat"><div class="num" id="s-milk">0</div><div class="lbl">奶量 cc</div></div>
+        <div class="stat"><div class="num" id="s-feed">0</div><div class="lbl">餵奶次數</div></div>
+        <div class="stat"><div class="num" id="s-diaper">0</div><div class="lbl">換尿布</div></div>
+      </div>
+      <div id="logList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 疫苗 ============ -->
+  <section class="tab-page" id="page-vac">
+    <div class="card">
+      <h2>💉 預防接種時程</h2>
+      <div id="vacSummary" class="stat-grid" style="margin-bottom:6px"></div>
+      <div class="note">日期由「出生日期」自動推算。打完請打勾✓（可自行修改實際接種日）。含公費與自費疫苗（標「自費」者，如 RSV 單株抗體、腸病毒71型、流腦B、自費肺炎第3劑）。僅供參考，請以醫療院所及最新公告為準。</div>
+    </div>
+    <div class="card"><div id="vacList"></div></div>
+    <div class="card">
+      <h2>🩺 兒童免費健檢</h2>
+      <div id="checkupList"></div>
+      <div class="note">未滿7歲共7次政府補助「兒童預防保健服務」，記得帶兒童健康手冊到院所。時程為參考區間，實際以國民健康署與手冊為準。</div>
+    </div>
+  </section>
+
+  <!-- ============ 餵奶 ============ -->
+  <section class="tab-page" id="page-milk">
+    <div class="card">
+      <h2>📈 奶量趨勢</h2>
+      <div style="text-align:center; margin-bottom:6px">
+        <span class="seg">
+          <button id="seg7" class="on" onclick="setChart(7)">7 天</button>
+          <button id="seg14" onclick="setChart(14)">14 天</button>
+        </span>
+      </div>
+      <div id="chartWrap"></div>
+      <div class="chart-info" id="chartInfo"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧊 母乳庫存（擠奶）</h2>
+      <div id="stockTotal" class="stat-grid" style="margin-bottom:10px"></div>
+      <div class="row">
+        <div><label>擠奶時間</label><input type="datetime-local" id="inv-time" /></div>
+        <div><label>奶量cc</label><input type="number" step="1" id="inv-amount" placeholder="120" /></div>
+      </div>
+      <label>保存方式</label>
+      <select id="inv-storage"><option value="冷藏">冷藏（建議4天內）</option><option value="冷凍">冷凍（建議6個月）</option><option value="室溫">室溫（建議4小時）</option></select>
+      <div style="margin-top:10px"><button class="btn ghost" onclick="addStock()">＋ 入庫</button></div>
+      <div id="stockList" style="margin-top:8px"></div>
+      <div class="note">保存期限為一般建議值（室溫≤25°C約4小時、冷藏約4天、獨立冷凍約6個月），請依實際狀況與奶水氣味判斷；解凍後勿再冷凍。</div>
+    </div>
+
+    <div class="card">
+      <h2>🍼 奶量參考</h2>
+      <div id="milkToday" class="note" style="background:#fff0f4; border-color:var(--pink-soft); color:var(--ink)"></div>
+      <table class="ref" id="milkTable">
+        <thead><tr><th>月齡</th><th>單次奶量</th><th>間隔</th><th>每日次數</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="note">配方奶一般參考值，母乳採需求餵養不需限量。以寶寶吃飽、體重穩定成長、尿量足夠為準，有疑問請諮詢兒科醫師。</div>
+    </div>
+
+    <div class="card">
+      <h2>🥣 副食品時程</h2>
+      <table class="ref">
+        <thead><tr><th>月齡</th><th>建議</th></tr></thead>
+        <tbody>
+          <tr><td>4–6個月</td><td>開始嘗試十倍粥、米精、單一蔬果泥，由少量、單一種類開始</td></tr>
+          <tr><td>7–9個月</td><td>糊狀→泥狀，加入肉泥/蛋黃/魚，一天1–2餐</td></tr>
+          <tr><td>10–12個月</td><td>軟質固體、手指食物，一天2–3餐，練習自己吃</td></tr>
+          <tr><td>1歲以上</td><td>與大人類似的軟質三餐，可喝全脂鮮奶，奶轉為輔助</td></tr>
+        </tbody>
+      </table>
+      <div class="note">每新增一種食材觀察3–5天有無過敏。1歲前不加鹽糖、不喝蜂蜜、不喝鮮奶當主食。</div>
+    </div>
+  </section>
+
+  <!-- ============ 發展 ============ -->
+  <section class="tab-page" id="page-dev">
+    <div class="card">
+      <h2>🆘 何時該看醫生</h2>
+      <div class="emerg"><b>危急請打 119 或直接送急診：</b>叫不醒/意識不清、抽搐不止、嘴唇發紫或呼吸停止、囟門凸出合併發燒嘔吐。</div>
+      <ul class="warnlist">
+        <li>未滿 3 個月發燒 ≥38°C；或任何年齡高燒不退、退燒後活力仍差</li>
+        <li>活力明顯變差、嗜睡叫不太醒、軟趴趴沒力氣</li>
+        <li>持續嘔吐，尤其噴射狀、吐出黃綠色或帶血</li>
+        <li>脫水跡象：尿量明顯變少、嘴唇乾、囟門凹陷、哭時無淚</li>
+        <li>黃疸變深、蔓延到手腳掌，或出生滿 2 週後仍明顯偏黃</li>
+        <li>呼吸急促費力、肋骨或胸口凹陷、嘴唇臉色發紫</li>
+        <li>大便呈灰白／陶土色（疑膽道閉鎖）、血便、持續水瀉</li>
+        <li>臍帶根部紅腫、化膿、發臭或出血不止</li>
+        <li>皮膚出現紫斑／出血點按壓不退；或紅疹合併發燒</li>
+        <li>持續尖銳哭鬧，怎麼安撫都無效</li>
+      </ul>
+      <div class="note">一般衛教參考，無法涵蓋所有狀況；只要爸媽覺得不對勁，就該帶去看醫生。</div>
+    </div>
+    <div class="card">
+      <h2>🌱 各階段發展與常見狀況</h2>
+      <div class="note" id="devNow"></div>
+      <div id="stageList" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- ============ 待辦 ============ -->
+  <section class="tab-page" id="page-todo">
+    <div class="card">
+      <h2>🏛️ 行政 & 補助待辦</h2>
+      <div id="todoSummary" class="stat-grid" style="margin-bottom:8px"></div>
+      <label>你的縣市（補助以當地公告為準）</label>
+      <select id="countySel" onchange="setCounty(this.value)"></select>
+      <div class="note">期限依出生日自動推算。報戶口、健保加保有法定 60 天；各縣市生育獎勵金、育兒津貼的金額與期限不同，請依各項說明的官方管道查證，到期日可自行修改。</div>
+    </div>
+    <div class="card">
+      <div id="todoList"></div>
+      <button class="btn ghost sm" style="margin-top:10px" onclick="regenTasks()">↻ 依出生日重設預設項目日期</button>
+    </div>
+    <div class="card">
+      <h2>＋ 自訂待辦</h2>
+      <div class="row">
+        <div><label>事項</label><input id="todoName" placeholder="例如：辦寶寶護照" /></div>
+        <div><label>到期日</label><input type="date" id="todoDue" /></div>
+      </div>
+      <button class="btn ghost" style="margin-top:10px" onclick="addCustomTask()">＋ 新增待辦</button>
+    </div>
+  </section>
+
+  <!-- ============ 設定 ============ -->
+  <section class="tab-page" id="page-set">
+    <div class="card">
+      <h2>👨‍👩‍👧 家庭共用同步</h2>
+      <p style="font-size:13px; color:var(--muted); margin:2px 0 6px">設定一組只有你們家知道的「家庭碼」。另一半在他手機輸入<b>同一組</b>家庭碼，就會看到同一份資料並自動同步、自動合併雙方的紀錄。</p>
+      <label>家庭碼（至少 4 個字，例如 lin-baby-2026）</label>
+      <input id="syncCodeInput" placeholder="自訂一組通關密語" />
+      <button class="btn" id="syncEnableBtn" style="margin-top:10px" onclick="enableSync()">🔗 啟用同步</button>
+      <div id="syncOn" style="display:none">
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost sm" onclick="syncNow(true)">🔄 立即同步</button>
+          <button class="btn gray sm" onclick="disableSync()">停用同步</button>
+        </div>
+        <h3>進階（解決衝突用）</h3>
+        <div class="row">
+          <button class="btn gray sm" onclick="pushOverwrite()">⬆️ 這台覆蓋雲端</button>
+          <button class="btn gray sm" onclick="pullOverwrite()">⬇️ 雲端覆蓋這台</button>
+        </div>
+      </div>
+      <div class="cd-sub" id="syncStatus" style="margin-top:10px; text-align:left">尚未啟用</div>
+      <div class="note">資料存在你自己的 Netlify 雲端。知道家庭碼的人就能存取，請用只有家人知道、不要太短的字串。本機仍保留完整資料，離線可用；連上線後會自動補同步。</div>
+    </div>
+    <div class="card">
+      <h2>💾 資料備份</h2>
+      <p style="font-size:13px; color:var(--muted)">所有資料只存在這支手機的瀏覽器裡。換手機、清除瀏覽器資料前，請先匯出備份。</p>
+      <button class="btn" onclick="exportData()">⬇️ 匯出備份檔</button>
+      <div style="height:9px"></div>
+      <button class="btn ghost" onclick="document.getElementById('importFile').click()">⬆️ 匯入備份檔</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(event)" />
+      <h3>或用文字複製／貼上</h3>
+      <textarea id="dataText" placeholder="按「複製目前資料」會出現在這裡；也可貼上備份文字後按匯入"></textarea>
+      <div class="row" style="margin-top:9px">
+        <button class="btn gray sm" onclick="copyData()">複製目前資料</button>
+        <button class="btn gray sm" onclick="importFromText()">從文字匯入</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📱 加到手機桌面</h2>
+      <p style="font-size:13px; color:var(--muted); margin:4px 0">
+        <b>iPhone：</b>用 Safari 打開 → 點下方「分享」→「加入主畫面」。<br>
+        <b>Android：</b>用 Chrome 打開 → 右上角「⋮」→「加到主畫面」。<br>
+        之後就像一般 App，點圖示即可開啟，且離線可用。放到網站（如 Netlify）才能用桌面通知。
+      </p>
+    </div>
+    <div class="card">
+      <h2>⚠️ 重設</h2>
+      <button class="btn danger" onclick="resetAll()">清除全部資料</button>
+    </div>
+    <div class="card" style="text-align:center; color:var(--muted); font-size:12px">
+      寶寶手帳 · 本程式不含醫療建議，疫苗與餵養請以兒科醫師指示為準 ❤️
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-tab="baby" class="active" onclick="go('baby')"><span class="ic">👶</span><span class="tx">寶寶</span></button>
+  <button data-tab="log" onclick="go('log')"><span class="ic">📝</span><span class="tx">紀錄</span></button>
+  <button data-tab="vac" onclick="go('vac')"><span class="ic">💉</span><span class="tx">保健</span></button>
+  <button data-tab="milk" onclick="go('milk')"><span class="ic">🍼</span><span class="tx">餵奶</span></button>
+  <button data-tab="dev" onclick="go('dev')"><span class="ic">🌱</span><span class="tx">發展</span></button>
+  <button data-tab="todo" onclick="go('todo')"><span class="ic">🏛️</span><span class="tx">待辦</span></button>
+  <button data-tab="set" onclick="go('set')"><span class="ic">⚙️</span><span class="tx">設定</span></button>
+</nav>
+
+<script>
+/* ============ 資料層 ============ */
+const KEY='babyRecord_v1';
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+let data = null;
+let active = null;          // 指向當前作用中的寶寶物件
+let chartDays = 7;
+let selStool = null;       // {label,color,warn}
+let reminderTimer = null;
+let applyingRemote=false;
+
+/* ---- 多寶寶存取層 ---- */
+const BABY_COLORS=['#ff8fab','#7cc0e8','#7bc99a','#f0b860','#b39ddb','#e8915c'];
+// 注意：load() 期間 data 可能尚未指派，pickBabyColor 必須容忍 data 為 null
+function pickBabyColor(){ const list=(data&&data.babies)||[]; const used=new Set(list.map(b=>b.color)); return BABY_COLORS.find(c=>!used.has(c))||BABY_COLORS[list.length%BABY_COLORS.length]; }
+function blankBaby(){ return { id:uid(), _u:Date.now(), color:pickBabyColor(), baby:{}, measurements:[], vaccines:{}, checkups:{}, logs:[], inventory:[], tasks:[], settings:{feedInterval:3,notify:false}, bf:null, lastBfSide:'' }; }
+function activeBaby(){ return active; }
+function setActive(id){
+  let b = data.babies.find(x=>x.id===id);
+  if(!b){ b = data.babies[0]; }
+  active = b; data.activeBabyId = b ? b.id : '';
+  saveLocalOnly();                 // active 是裝置層級，僅本機、不 push
+}
+function saveLocalOnly(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+function newBaby(){ const b=blankBaby(); data.babies.push(b); save(); setActive(b.id); ensureTasks(); renderAll(); return b; }
+function delBaby(id){
+  const b=data.babies.find(x=>x.id===id); if(!b) return;
+  (b.logs||[]).forEach(l=>{ if(l.photo&&photos[l.id]) delete photos[l.id]; }); savePhotos();
+  data.babies=data.babies.filter(x=>x.id!==id); tombstone(id);
+  if(!data.babies.length) data.babies.push(blankBaby());
+  save(); if(data.activeBabyId===id) setActive(data.babies[0].id); renderAll();
+}
+
+function blank(){ const b=blankBaby(); return { schemaVersion:2, babies:[b], activeBabyId:b.id, deleted:{}, _updatedAt:0 }; }
+function load(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if(!d||typeof d!=='object') d={};
+  // 已是 v2：冪等補欄後早退
+  if(Array.isArray(d.babies)){
+    d.schemaVersion=2; d.deleted=d.deleted||{}; d._updatedAt=d._updatedAt||0;
+    d.babies.forEach(b=>{ b.id=b.id||uid(); b._u=b._u||0; b.color=b.color||'#ff8fab';
+      b.baby=b.baby||{}; b.measurements=b.measurements||[]; b.vaccines=b.vaccines||{};
+      b.checkups=b.checkups||{}; b.logs=b.logs||[]; b.inventory=b.inventory||[]; b.tasks=b.tasks||[];
+      b.settings=Object.assign({feedInterval:3,notify:false}, b.settings||{});
+      if(b.bf===undefined) b.bf=null; if(b.lastBfSide===undefined) b.lastBfSide=''; });
+    if(!d.babies.length) d.babies.push(blankBaby());
+    if(!d.babies.find(x=>x.id===d.activeBabyId)) d.activeBabyId=d.babies[0].id;
+    return d;
+  }
+  // 舊結構 → 遷移
+  const hadOld=!!(d.baby||d.logs||d.measurements||d.vaccines||d.tasks);
+  if(hadOld && !localStorage.getItem('babyRecord_v1_premigrate')){ try{ localStorage.setItem('babyRecord_v1_premigrate', localStorage.getItem(KEY)||''); }catch(e){} }
+  const b0=blankBaby();
+  b0.baby=d.baby||{}; b0.measurements=d.measurements||[]; b0.vaccines=d.vaccines||{}; b0.checkups=d.checkups||{};
+  b0.logs=d.logs||[]; b0.inventory=d.inventory||[]; b0.tasks=d.tasks||[];
+  b0.settings=Object.assign({feedInterval:3,notify:false}, d.settings||{}); b0._u=d._updatedAt||Date.now();
+  try{ b0.bf=JSON.parse(localStorage.getItem('babyRecord_bf')||'null'); }catch(e){ b0.bf=null; }
+  b0.lastBfSide=localStorage.getItem('babyRecord_lastBfSide')||'';
+  const migrated={ schemaVersion:2, babies:[b0], activeBabyId:b0.id, deleted:d.deleted||{}, _updatedAt:d._updatedAt||Date.now() };
+  try{ localStorage.setItem(KEY, JSON.stringify(migrated)); }catch(e){}
+  try{ localStorage.removeItem('babyRecord_bf'); localStorage.removeItem('babyRecord_lastBfSide'); }catch(e){}
+  return migrated;
+}
+function save(){
+  if(!applyingRemote){ data._updatedAt=Date.now(); if(active) active._u=Date.now(); }
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){ alert('本機儲存空間已滿（可能照片過多），請到「設定」匯出備份後刪除部分舊紀錄。'); }
+  if(!applyingRemote) schedulePush();
+}
+// 在資料層函式都宣告完成後才載入（load()→blankBaby()→pickBabyColor() 需安全存取 data）
+data = load();
+
+/* ============ 家庭同步 ============ */
+const SYNC_FN='/.netlify/functions/sync';
+let syncCode = localStorage.getItem('babyRecord_syncCode')||'';
+let pushTimer=null, syncing=false;
+function syncable(){ return { babies:data.babies, deleted:data.deleted||{}, _updatedAt:data._updatedAt||0 }; } // 不含 activeBabyId（裝置層級不同步）
+function mergeById(a,b){ const m=new Map(); (a||[]).concat(b||[]).forEach(x=>{ if(!x||!x.id) return; const e=m.get(x.id); if(!e || (x._u||0)>=(e._u||0)) m.set(x.id,x); }); return [...m.values()]; }
+function tombstone(id){ if(!data.deleted) data.deleted={}; data.deleted[id]=Date.now(); }
+function mergeOneBaby(localB, remoteB, del){
+  if(!localB) return remoteB; if(!remoteB) return localB;
+  const lu=localB._u||0, ru=remoteB._u||0;
+  const newer=ru>lu?remoteB:localB, older=ru>lu?localB:remoteB;
+  const live=arr=>(arr||[]).filter(x=>x&&!del[x.id]);
+  const bn=newer.baby||{}, bo=older.baby||{};
+  return { id:localB.id, _u:Math.max(lu,ru), color:newer.color||older.color||'#ff8fab',
+    baby: Object.keys(bn).length?bn:bo,
+    vaccines: Object.assign({}, remoteB.vaccines, localB.vaccines, newer.vaccines),
+    checkups: Object.assign({}, remoteB.checkups, localB.checkups, newer.checkups),
+    settings: Object.assign({feedInterval:3,notify:false}, newer.settings||older.settings||{}),
+    measurements: live(mergeById(localB.measurements, remoteB.measurements)),
+    logs: live(mergeById(localB.logs, remoteB.logs)),
+    inventory: live(mergeById(localB.inventory, remoteB.inventory)),
+    tasks: live(mergeById(localB.tasks, remoteB.tasks)),
+    bf: (ru>lu?remoteB.bf:localB.bf)||null,
+    lastBfSide: newer.lastBfSide||older.lastBfSide||'' };
+}
+function mergeData(local, remote){
+  if(!remote) return { babies:local.babies, deleted:local.deleted||{}, _updatedAt:local._updatedAt||0 };
+  const del={}; [remote.deleted, local.deleted].forEach(m=>{ if(m) for(const k in m){ if(!del[k]||m[k]>del[k]) del[k]=m[k]; } });
+  const ids=new Set();
+  (local.babies||[]).forEach(b=>b&&b.id&&ids.add(b.id));
+  (remote.babies||[]).forEach(b=>b&&b.id&&ids.add(b.id));
+  const lmap=new Map((local.babies||[]).filter(b=>b&&b.id).map(b=>[b.id,b]));
+  const rmap=new Map((remote.babies||[]).filter(b=>b&&b.id).map(b=>[b.id,b]));
+  const merged=[];
+  ids.forEach(id=>{ if(del[id]) return;  // 寶寶 tombstone 優先：整個寶寶不進 merged
+    merged.push(mergeOneBaby(lmap.get(id), rmap.get(id), del)); });
+  return { babies:merged, deleted:del, _updatedAt:Math.max(local._updatedAt||0, remote._updatedAt||0) };
+}
+function applyMerged(m){
+  applyingRemote=true;
+  data.babies = m.babies&&m.babies.length ? m.babies : [blankBaby()];
+  data.deleted = m.deleted||{}; data._updatedAt = m._updatedAt;
+  if(!data.babies.find(b=>b.id===data.activeBabyId)) data.activeBabyId=data.babies[0].id;
+  save(); applyingRemote=false;
+  setActive(data.activeBabyId);   // 重指 active（合併後 reference 可能換了）
+  renderAll();
+}
+function schedulePush(){ if(!syncCode) return; clearTimeout(pushTimer); pushTimer=setTimeout(()=>syncNow(false), 1500); }
+async function syncNow(showToast){
+  if(!syncCode){ if(showToast) toast('尚未啟用同步'); return; }
+  if(syncing) return; syncing=true; setSyncStatus('同步中…');
+  try{
+    const r=await fetch(SYNC_FN+'?code='+encodeURIComponent(syncCode));
+    if(!r.ok) throw new Error('讀取失敗');
+    const j=await r.json();
+    applyMerged(mergeData(syncable(), j.data));
+    await fetch(SYNC_FN+'?code='+encodeURIComponent(syncCode), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(syncable())});
+    localStorage.setItem('babyRecord_lastSync', String(Date.now()));
+    setSyncStatus('✓ 已同步 '+fmtHM(new Date()));
+    if(showToast) toast('已同步 ✓');
+  }catch(e){ setSyncStatus('⚠️ 同步失敗，稍後自動重試'); if(showToast) toast('同步失敗，請檢查網路'); }
+  syncing=false;
+}
+async function pushOverwrite(){
+  if(!syncCode){ toast('尚未啟用同步'); return; }
+  if(!confirm('用「這支手機」的資料覆蓋雲端？另一台下次同步會被覆蓋。')) return;
+  try{ data._updatedAt=Date.now(); save();
+    await fetch(SYNC_FN+'?code='+encodeURIComponent(syncCode),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(syncable())});
+    setSyncStatus('✓ 已上傳覆蓋 '+fmtHM(new Date())); toast('已上傳覆蓋'); }catch(e){ toast('失敗'); }
+}
+async function pullOverwrite(){
+  if(!syncCode){ toast('尚未啟用同步'); return; }
+  if(!confirm('用「雲端」的資料覆蓋這支手機？本機目前資料會被取代。')) return;
+  try{ const r=await fetch(SYNC_FN+'?code='+encodeURIComponent(syncCode)); const j=await r.json();
+    if(!j.data || !Array.isArray(j.data.babies)){ toast('雲端尚無資料'); return; }
+    applyMerged({ babies:j.data.babies, deleted:j.data.deleted||{}, _updatedAt:Date.now() });
+    setSyncStatus('✓ 已下載覆蓋 '+fmtHM(new Date())); toast('已下載覆蓋'); }catch(e){ toast('失敗'); }
+}
+function enableSync(){
+  const c=document.getElementById('syncCodeInput').value.trim();
+  if(c.length<4){ alert('家庭碼請至少 4 個字，建議用只有家人知道的字串'); return; }
+  syncCode=c; localStorage.setItem('babyRecord_syncCode', c); renderSync(); syncNow(true);
+}
+function disableSync(){ syncCode=''; localStorage.removeItem('babyRecord_syncCode'); clearTimeout(pushTimer); renderSync(); toast('已停用同步'); }
+function setSyncStatus(t){ const el=document.getElementById('syncStatus'); if(el) el.textContent=t; }
+function renderSync(){
+  const inp=document.getElementById('syncCodeInput'); if(!inp) return;
+  inp.value=syncCode;
+  document.getElementById('syncOn').style.display=syncCode?'block':'none';
+  document.getElementById('syncEnableBtn').style.display=syncCode?'none':'block';
+  const last=localStorage.getItem('babyRecord_lastSync');
+  setSyncStatus(syncCode ? (last?('上次同步 '+fmtHM(new Date(+last))):'已啟用，尚未同步') : '尚未啟用');
+}
+
+/* ============ 紀錄照片（壓縮存本機；雲端以 logId 單獨存放）============ */
+let photos={}; try{ photos=JSON.parse(localStorage.getItem('babyRecord_photos')||'{}'); }catch(e){}
+let pendingPhoto=null;
+function savePhotos(){ try{ localStorage.setItem('babyRecord_photos', JSON.stringify(photos)); }catch(e){ alert('照片儲存空間已滿，請刪除部分舊照片紀錄。'); } }
+function compressImage(file, cb){
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=function(){
+    const max=900; let w=img.width, h=img.height;
+    if(w>h && w>max){ h=Math.round(h*max/w); w=max; } else if(h>=w && h>max){ w=Math.round(w*max/h); h=max; }
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
+    try{ cb(c.toDataURL('image/jpeg',0.6)); }catch(e){ cb(null); }
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+  img.src=url;
+}
+function onPhotoPick(e){ const f=e.target.files[0]; if(!f) return; toast('處理照片中…'); compressImage(f,function(d){ if(!d){ toast('照片讀取失敗'); return; } pendingPhoto=d; renderPhotoPreview(); }); }
+function renderPhotoPreview(){ const el=document.getElementById('photoPreview'); if(!el) return; el.innerHTML = pendingPhoto ? ('<img src="'+pendingPhoto+'"><button class="btn gray sm" onclick="clearPendingPhoto()">移除照片</button>') : ''; }
+function clearPendingPhoto(){ pendingPhoto=null; const i=document.getElementById('l-photo'); if(i) i.value=''; renderPhotoPreview(); }
+function uploadPhoto(id, dataURL){ if(!syncCode) return; fetch(SYNC_FN+'?code='+encodeURIComponent(syncCode)+'&photo='+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photo:dataURL})}).catch(()=>{}); }
+function fetchPhoto(id){
+  if(!syncCode || photos[id]) return;
+  fetch(SYNC_FN+'?code='+encodeURIComponent(syncCode)+'&photo='+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
+    if(j && j.photo){ photos[id]=j.photo; savePhotos(); const box=document.querySelector('.log-thumb[data-pid="'+id+'"]'); if(box) box.innerHTML='<img src="'+j.photo+'" onclick="viewPhoto(\''+id+'\')">'; }
+  }).catch(()=>{});
+}
+function viewPhoto(id){
+  const d=photos[id]; if(!d) return;
+  let o=document.getElementById('photoOverlay');
+  if(!o){ o=document.createElement('div'); o.id='photoOverlay'; o.onclick=function(){ o.style.display='none'; };
+    o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML='<img style="max-width:100%;max-height:100%;border-radius:8px">'; document.body.appendChild(o); }
+  o.querySelector('img').src=d; o.style.display='flex';
+}
+
+/* ============ 疫苗時程（台灣兒童常規疫苗，off = 出生後月數）============ */
+const VACCINES = [
+  {id:'hbig',  name:'B型肝炎免疫球蛋白 HBIG', age:'出生24小時內', off:0, note:'母親為B肝帶原者才需'},
+  {id:'hepb1', name:'B型肝炎疫苗 第1劑', age:'出生24小時內', off:0},
+  {id:'hepb2', name:'B型肝炎疫苗 第2劑', age:'滿1個月', off:1},
+  {id:'penta1',name:'五合一疫苗 第1劑', age:'滿2個月', off:2, note:'白喉/破傷風/百日咳/Hib/小兒麻痺'},
+  {id:'pcv1',  name:'13價肺炎鏈球菌 第1劑', age:'滿2個月', off:2},
+  {id:'rota1', name:'輪狀病毒疫苗 第1劑', age:'滿2個月', off:2, self:true, note:'口服，部分縣市公費'},
+  {id:'penta2',name:'五合一疫苗 第2劑', age:'滿4個月', off:4},
+  {id:'pcv2',  name:'13價肺炎鏈球菌 第2劑', age:'滿4個月', off:4},
+  {id:'rota2', name:'輪狀病毒疫苗 第2劑', age:'滿4個月', off:4, self:true, note:'口服，部分縣市公費'},
+  {id:'bcg',   name:'卡介苗 BCG', age:'滿5–8個月', off:5},
+  {id:'hepb3', name:'B型肝炎疫苗 第3劑', age:'滿6個月', off:6},
+  {id:'penta3',name:'五合一疫苗 第3劑', age:'滿6個月', off:6},
+  {id:'flu',   name:'流感疫苗', age:'滿6個月起每年', off:6, note:'初次接種間隔4週共2劑'},
+  {id:'mmr1',  name:'麻疹腮腺炎德國麻疹 MMR 第1劑', age:'滿12個月', off:12},
+  {id:'var1',  name:'水痘疫苗 第1劑', age:'滿12個月', off:12},
+  {id:'pcv3',  name:'13價肺炎鏈球菌 追加', age:'滿12–15個月', off:12},
+  {id:'hepa1', name:'A型肝炎疫苗 第1劑', age:'滿12個月', off:12},
+  {id:'je1',   name:'日本腦炎疫苗 第1劑', age:'滿15個月', off:15},
+  {id:'penta4',name:'五合一疫苗 第4劑(追加)', age:'滿18個月', off:18},
+  {id:'hepa2', name:'A型肝炎疫苗 第2劑', age:'滿18個月', off:18, note:'與第1劑間隔6個月以上'},
+  {id:'je2',   name:'日本腦炎疫苗 第2劑', age:'滿27個月', off:27},
+  {id:'tetra', name:'四合一疫苗 DTaP-IPV', age:'滿5歲–入小學前', off:60},
+  {id:'mmr2',  name:'MMR 第2劑', age:'滿5歲–入小學前', off:60},
+  {id:'je3',   name:'日本腦炎疫苗(國小前追加)', age:'滿5歲–入小學前', off:60, note:'視所用疫苗種類'},
+  // —— 自費疫苗（依兒童健康手冊自費疫苗頁）——
+  {id:'rsv1',    name:'呼吸道融合病毒單株抗體 第1劑', age:'出生時', off:0, self:true, note:'預防RSV，流行季前接種'},
+  {id:'rsv2',    name:'呼吸道融合病毒單株抗體 追加', age:'次一流行季', off:12, self:true, note:'視情況'},
+  {id:'ev71_1',  name:'腸病毒71型疫苗 第1劑', age:'滿2個月', off:2, self:true},
+  {id:'ev71_2',  name:'腸病毒71型疫苗 第2劑', age:'滿4個月', off:4, self:true},
+  {id:'ev71_3',  name:'腸病毒71型疫苗 第3劑(追加)', age:'視情況', off:12, self:true, note:'視醫師評估'},
+  {id:'menb1',   name:'B型腦脊髓膜炎疫苗 第1劑', age:'滿2個月', off:2, self:true},
+  {id:'menb2',   name:'B型腦脊髓膜炎疫苗 第2劑', age:'滿4個月', off:4, self:true},
+  {id:'menb3',   name:'B型腦脊髓膜炎疫苗 第3劑(追加)', age:'滿12個月', off:12, self:true, note:'視情況追加'},
+  {id:'pcvself3',name:'肺炎鏈球菌疫苗 第3劑(自費)', age:'滿6個月', off:6, self:true, note:'採3+1劑型者'}
+];
+
+/* ============ 奶量參考 ============ */
+const MILK = [
+  {age:'0–1週', min:0, max:0.25, cc:'30–60cc', gap:'2–3小時', times:'8–12次'},
+  {age:'1–4週', min:0.25, max:1, cc:'60–90cc', gap:'2.5–3小時', times:'7–9次'},
+  {age:'1–2個月', min:1, max:2, cc:'90–120cc', gap:'3–4小時', times:'6–8次'},
+  {age:'2–4個月', min:2, max:4, cc:'120–150cc', gap:'3.5–4小時', times:'5–6次'},
+  {age:'4–6個月', min:4, max:6, cc:'150–180cc', gap:'4小時', times:'5次'},
+  {age:'6–9個月', min:6, max:9, cc:'180–210cc', gap:'4小時+副食品', times:'4–5次'},
+  {age:'9–12個月', min:9, max:12, cc:'210–240cc', gap:'副食品為主', times:'3–4次'},
+  {age:'1歲以上', min:12, max:999, cc:'視食量,以三餐為主', gap:'—', times:'2–3次奶'}
+];
+
+/* ============ 排便顏色（嬰兒大便卡概念）============ */
+const STOOL_NORMAL = [
+  {label:'黃色', color:'#e8b923'},
+  {label:'綠色', color:'#5f8d3e'},
+  {label:'棕色', color:'#8a5a2b'},
+  {label:'墨綠胎便', color:'#2c3a23'}
+];
+const STOOL_WARN = [
+  {label:'白/陶土色', color:'#efe9d6'},
+  {label:'灰白色', color:'#cfcfcf'},
+  {label:'紅色血便', color:'#c0392b'},
+  {label:'黑色柏油便', color:'#1a1a1a'}
+];
+
+/* ============ 各階段發展與常見狀況 ============ */
+const STAGES = [
+  {name:'新生兒期', age:'0–1個月', min:0, max:1, items:[
+    '生理性黃疸（約2–3天出現,1–2週消退,持續或變嚴重要就醫）','臍帶護理,保持乾燥,約1–2週脫落',
+    '溢奶、吐奶,餵後拍嗝直立20分鐘','腸絞痛初期：傍晚哭鬧、脹氣',
+    '日夜顛倒,每2–3小時喝奶一次','注意脫水：每天至少6片濕尿布']},
+  {name:'2–3個月', age:'1–3個月', min:1, max:3, items:[
+    '腸絞痛高峰（約6週最明顯,3–4個月漸緩）','開始抬頭、社會性微笑、追視',
+    '可能出現「厭奶」前兆,作息漸規律','打疫苗後可能輕微發燒,多休息、多補水']},
+  {name:'4–6個月', age:'4–6個月', min:4, max:6, items:[
+    '翻身,注意床上安全、避免趴睡悶住','開始長牙：流口水、愛咬、煩躁,可給固齒器',
+    '厭奶期：奶量下降屬正常,可開始副食品','睡眠倒退(4個月),夜醒變多','會抓握、把東西放嘴巴探索']},
+  {name:'7–9個月', age:'7–9個月', min:7, max:9, items:[
+    '會坐、開始爬,認生與分離焦慮明顯','長牙不適、半夜哭,手指食物練習抓握',
+    '會發出ㄅㄚㄅㄚ、ㄇㄚㄇㄚ等聲音','容易感冒(母體抗體下降),注意洗手']},
+  {name:'10–12個月', age:'10–12個月', min:10, max:12, items:[
+    '扶站、扶走,揮手再見、拍手','聽懂簡單指令、叫名字會回頭',
+    '開始自己用手吃、練習用杯子','戒夜奶、調整成接近三餐的作息']},
+  {name:'1–2歲', age:'12–24個月', min:12, max:24, items:[
+    '開始走路、語彙增加,愛模仿','第一個反抗期前期：愛丟東西、說「不要」',
+    '規律三餐+點心,逐步戒奶瓶','挑食、吃飯坐不住屬常見,固定用餐習慣']},
+  {name:'2–3歲', age:'24–36個月', min:24, max:36, items:[
+    '會跑跳、語言爆發、愛問問題','Terrible Two：自我意識強、易鬧脾氣',
+    '如廁訓練,觀察孩子準備好的訊號','建立規律作息、共讀、社交互動']}
+];
+
+/* ============ 行政/補助待辦（台灣，依出生日推算）============ */
+const COUNTIES=['臺北市','新北市','桃園市','臺中市','臺南市','高雄市','基隆市','新竹市','新竹縣','苗栗縣','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
+const PRESET_TASKS=[
+  {id:'birthreg', name:'報戶口（出生登記）', offsetDays:60, desc:'法定60日內；逾期經催告未辦處300–900元罰鍰，逾期未命名由戶政抽籤', link:'戶政事務所'},
+  {id:'nhi', name:'新生兒健保加保', offsetDays:60, desc:'60日內投保可追溯自出生日生效，出生後醫療費可核退', link:'健保署／投保單位'},
+  {id:'subsidy', name:'縣市生育獎勵金', offsetDays:180, desc:'各縣市金額/期限/設籍要求不同（常見60日~1年），請查當地公所', link:'各縣市民政或社會局'},
+  {id:'parentpay', name:'育兒津貼／托育補助', offsetDays:30, desc:'0–未滿5歲，自申請當月起發，越早辦越早領', link:'戶籍地公所／全國教保資訊網'},
+  {id:'laborbirth', name:'勞保生育給付（媽媽）', offsetDays:30, desc:'符合投保條件可請領，時效5年', link:'勞保局 e化服務'},
+  {id:'screen', name:'新生兒篩檢結果追蹤', offsetDays:21, desc:'聽力及21項先天代謝異常篩檢結果，回診確認', link:'生產院所'}
+];
+
+/* ============ 兒童免費健檢（參考區間，月齡）============ */
+const CHECKUPS=[
+  {id:'c1', name:'第1次 兒童健檢', minM:0, maxM:2, note:'出生–2個月'},
+  {id:'c2', name:'第2次 兒童健檢', minM:2, maxM:4, note:'2–4個月'},
+  {id:'c3', name:'第3次 兒童健檢', minM:4, maxM:10, note:'4–10個月'},
+  {id:'c4', name:'第4次 兒童健檢', minM:10, maxM:18, note:'10個月–1歲半'},
+  {id:'c5', name:'第5次 兒童健檢', minM:18, maxM:24, note:'1歲半–2歲'},
+  {id:'c6', name:'第6次 兒童健檢', minM:24, maxM:36, note:'2–3歲'},
+  {id:'c7', name:'第7次 兒童健檢', minM:36, maxM:84, note:'3–未滿7歲'}
+];
+
+/* ============ 生長曲線參考（WHO 近似 P3/P50/P97）============ */
+const GROWTH={
+  weight:{
+    boy:[{m:0,p3:2.5,p50:3.3,p97:4.4},{m:1,p3:3.4,p50:4.5,p97:5.8},{m:2,p3:4.4,p50:5.6,p97:7.1},{m:3,p3:5.1,p50:6.4,p97:7.9},{m:4,p3:5.6,p50:7.0,p97:8.6},{m:5,p3:6.1,p50:7.5,p97:9.2},{m:6,p3:6.4,p50:7.9,p97:9.7},{m:9,p3:7.2,p50:8.9,p97:10.9},{m:12,p3:7.8,p50:9.6,p97:11.8},{m:15,p3:8.3,p50:10.3,p97:12.7},{m:18,p3:8.8,p50:10.9,p97:13.5},{m:24,p3:9.7,p50:12.2,p97:15.3},{m:36,p3:11.3,p50:14.3,p97:18.3}],
+    girl:[{m:0,p3:2.4,p50:3.2,p97:4.2},{m:1,p3:3.2,p50:4.2,p97:5.5},{m:2,p3:4.0,p50:5.1,p97:6.6},{m:3,p3:4.6,p50:5.8,p97:7.5},{m:4,p3:5.1,p50:6.4,p97:8.2},{m:5,p3:5.5,p50:6.9,p97:8.8},{m:6,p3:5.8,p50:7.3,p97:9.3},{m:9,p3:6.6,p50:8.2,p97:10.5},{m:12,p3:7.1,p50:8.9,p97:11.5},{m:15,p3:7.6,p50:9.6,p97:12.4},{m:18,p3:8.1,p50:10.2,p97:13.2},{m:24,p3:9.0,p50:11.5,p97:15.0},{m:36,p3:10.8,p50:13.9,p97:18.1}]
+  },
+  height:{
+    boy:[{m:0,p3:46.3,p50:49.9,p97:53.4},{m:1,p3:51.1,p50:54.7,p97:58.4},{m:2,p3:54.7,p50:58.4,p97:62.2},{m:3,p3:57.6,p50:61.4,p97:65.3},{m:4,p3:60.0,p50:63.9,p97:67.8},{m:5,p3:61.9,p50:65.9,p97:69.9},{m:6,p3:63.6,p50:67.6,p97:71.6},{m:9,p3:67.7,p50:72.0,p97:76.2},{m:12,p3:71.0,p50:75.7,p97:80.5},{m:15,p3:74.1,p50:79.1,p97:84.2},{m:18,p3:76.9,p50:82.3,p97:87.7},{m:24,p3:81.0,p50:87.1,p97:93.2},{m:36,p3:88.7,p50:96.1,p97:103.5}],
+    girl:[{m:0,p3:45.6,p50:49.1,p97:52.7},{m:1,p3:50.0,p50:53.7,p97:57.4},{m:2,p3:53.2,p50:57.1,p97:60.9},{m:3,p3:55.8,p50:59.8,p97:63.8},{m:4,p3:58.0,p50:62.1,p97:66.2},{m:5,p3:59.9,p50:64.0,p97:68.2},{m:6,p3:61.5,p50:65.7,p97:70.0},{m:9,p3:65.3,p50:70.1,p97:75.0},{m:12,p3:68.9,p50:74.0,p97:79.2},{m:15,p3:72.0,p50:77.5,p97:83.0},{m:18,p3:74.9,p50:80.7,p97:86.5},{m:24,p3:79.6,p50:86.4,p97:92.9},{m:36,p3:87.4,p50:95.1,p97:102.7}]
+  }
+};
+let growthMetric='weight';
+
+/* ============ 日期/年齡工具 ============ */
+function pad(n){ return String(n).padStart(2,'0'); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function nowLocal(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function fmtHM(d){ return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function addMonths(dateStr, m){
+  const d=new Date(dateStr+'T00:00:00');
+  d.setMonth(d.getMonth()+Math.floor(m));
+  const frac=m-Math.floor(m); if(frac) d.setDate(d.getDate()+Math.round(frac*30));
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function ageMonthsFloat(){
+  if(!active.baby.birthDate) return null;
+  const b=new Date(active.baby.birthDate+'T00:00:00');
+  return (new Date()-b)/(1000*60*60*24*30.4375);
+}
+function ageLabel(){
+  if(!active.baby.birthDate) return '';
+  const b=new Date(active.baby.birthDate+'T00:00:00');
+  let days=Math.floor((new Date()-b)/86400000);
+  if(days<0) return '尚未出生';
+  if(days<31) return '出生 '+days+' 天';
+  let months=Math.floor(days/30.4375);
+  const y=Math.floor(months/12), rm=months%12;
+  if(months<24) return months+' 個月';
+  return y+' 歲'+(rm?(' '+rm+' 個月'):'');
+}
+
+/* ============ 分頁 ============ */
+function go(tab){
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.querySelectorAll('nav.tabbar button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  window.scrollTo(0,0);
+}
+
+/* ============ 寶寶 ============ */
+function renderBaby(){
+  const b=active.baby;
+  set('b-name',b.name); set('b-gender',b.gender); set('b-blood',b.blood);
+  set('b-bdate',b.birthDate); set('b-btime',b.birthTime);
+  set('b-weight',b.weight); set('b-height',b.height); set('b-head',b.head); set('b-note',b.note);
+  const hero=document.getElementById('babyHero');
+  if(b.name||b.birthDate){
+    hero.innerHTML='<div class="name">'+(b.name||'寶寶')+'</div>'+
+      (b.birthDate?'<div class="age-big">'+ageLabel()+'</div>':'')+
+      '<div class="meta">'+(b.birthDate?('🎂 '+b.birthDate+(b.birthTime?(' '+b.birthTime):'')):'尚未設定生日')+
+        (b.gender?(' · '+b.gender):'')+(b.blood?(' · '+b.blood+'型'):'')+'</div>'+
+      ((b.weight||b.height)?('<div class="meta">出生 '+(b.weight?b.weight+'kg ':'')+(b.height?b.height+'cm ':'')+(b.head?'頭圍'+b.head+'cm':'')+'</div>'):'');
+    document.getElementById('headerSub').textContent=(b.name||'寶寶')+(b.birthDate?(' · '+ageLabel()):'');
+  }else{
+    hero.innerHTML='<div class="name">歡迎 👋</div><div class="meta" style="margin-top:6px">請先在下方填寫寶寶基本資料</div>';
+  }
+  renderMeasures();
+}
+function saveBaby(){
+  active.baby={ name:val('b-name'), gender:val('b-gender'), blood:val('b-blood'),
+    birthDate:val('b-bdate'), birthTime:val('b-btime'),
+    weight:val('b-weight'), height:val('b-height'), head:val('b-head'), note:val('b-note') };
+  save(); ensureTasks(); renderAll(); toast('已儲存 ✓');
+}
+function val(id){ return document.getElementById(id).value.trim(); }
+function set(id,v){ document.getElementById(id).value=v||''; }
+
+function addMeasure(){
+  const d=val('m-date')||todayStr(), w=val('m-w'), h=val('m-h'), c=val('m-c');
+  if(!w&&!h&&!c){ alert('請至少填一項'); return; }
+  active.measurements.push({id:uid(), date:d, w, h, c});
+  active.measurements.sort((a,b)=>b.date.localeCompare(a.date));
+  save(); set('m-w',''); set('m-h',''); set('m-c',''); renderMeasures();
+}
+function renderMeasures(){
+  const el=document.getElementById('measureList');
+  if(!active.measurements.length){ el.innerHTML='<div class="empty">尚無生長紀錄</div>'; return; }
+  el.innerHTML=active.measurements.map(m=>
+    '<div class="list-item"><div class="log-main"><div class="t">'+
+    [m.w?m.w+'kg':'',m.h?m.h+'cm':'',m.c?'頭圍'+m.c+'cm':''].filter(Boolean).join(' ／ ')+
+    '</div><div class="d">'+m.date+'</div></div><button class="x-btn" onclick="delMeasure(\''+m.id+'\')">×</button></div>').join('');
+}
+function delMeasure(id){ active.measurements=active.measurements.filter(m=>m.id!==id); tombstone(id); save(); renderMeasures(); renderGrowth(); }
+
+/* ============ 紀錄 ============ */
+const TYPE_META={
+  '餵奶':{ic:'🍼',bg:'#fff0f4',lbl:'數值 (cc)'},
+  '尿布':{ic:'🧷',bg:'#eef4f9',lbl:'說明(尿/便)'},
+  '排便':{ic:'💩',bg:'#f5efe6',lbl:''},
+  '睡眠':{ic:'😴',bg:'#eef1fb',lbl:'時長(分鐘)'},
+  '哭鬧':{ic:'😢',bg:'#fbeef1',lbl:'時長(分鐘)'},
+  '親餵':{ic:'🤱',bg:'#fbeef1',lbl:'時長(分鐘)'},
+  '體溫':{ic:'🌡️',bg:'#fff3e8',lbl:'溫度(°C)'},
+  '用藥':{ic:'💊',bg:'#f0ecfb',lbl:'劑量'},
+  '副食品':{ic:'🥣',bg:'#eef7ef',lbl:'份量(克)'},
+  '備註':{ic:'📌',bg:'#f4f0f1',lbl:'內容'}
+};
+function buildStool(){
+  document.getElementById('stoolNormal').innerHTML=STOOL_NORMAL.map(s=>
+    '<div class="swatch" onclick="pickStool(\''+s.label+'\',\''+s.color+'\',false,this)"><div class="dot" style="background:'+s.color+'"></div><div class="lbl">'+s.label+'</div></div>').join('');
+  document.getElementById('stoolWarn').innerHTML=STOOL_WARN.map(s=>
+    '<div class="swatch warnc" onclick="pickStool(\''+s.label+'\',\''+s.color+'\',true,this)"><div class="dot" style="background:'+s.color+'"></div><div class="lbl">'+s.label+'</div></div>').join('');
+}
+function pickStool(label,color,warn,el){
+  selStool={label,color,warn};
+  document.querySelectorAll('#stoolPicker .swatch').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function onTypeChange(){
+  const t=document.getElementById('l-type').value;
+  document.getElementById('l-amount-lbl').textContent=TYPE_META[t].lbl||'';
+  const isStool=(t==='排便');
+  document.getElementById('amountWrap').style.display=isStool?'none':'';
+  document.getElementById('stoolPicker').style.display=isStool?'':'none';
+  if(!isStool){ selStool=null; document.querySelectorAll('#stoolPicker .swatch').forEach(s=>s.classList.remove('sel')); }
+}
+function quickMilk(cc){
+  if(cc==='custom'){ const v=prompt('輸入奶量 (cc)'); if(!v) return; cc=parseFloat(v); if(isNaN(cc)) return; }
+  active.logs.push({id:uid(), time:nowLocal(), type:'餵奶', amount:cc, detail:''});
+  save(); set('log-day',todayStr()); renderLogs(); afterFeed(); toast('已記錄 '+cc+'cc 🍼');
+}
+function quickLog(type, detail){
+  active.logs.push({id:uid(), time:nowLocal(), type:type, amount:'', detail:detail});
+  save(); set('log-day',todayStr()); renderLogs(); toast('已記錄 '+type+(detail?(' '+detail):''));
+}
+function addLog(){
+  const t=val('l-time')||nowLocal(), type=val('l-type');
+  const log={id:uid(), time:t, type:type, amount:val('l-amount'), detail:val('l-detail')};
+  if(type==='排便' && selStool){ log.color=selStool.color; log.warn=selStool.warn; log.detail=selStool.label+(log.detail?('・'+log.detail):''); }
+  if(pendingPhoto){ log.photo=true; photos[log.id]=pendingPhoto; savePhotos(); uploadPhoto(log.id, pendingPhoto); }
+  active.logs.push(log); save();
+  set('l-amount',''); set('l-detail',''); set('log-day',t.slice(0,10)); clearPendingPhoto();
+  renderLogs(); if(type==='餵奶') afterFeed();
+  if(type==='排便' && selStool && selStool.warn){
+    alert('⚠️ 「'+selStool.label+'」可能是異常便色，建議盡快帶寶寶就醫，並拍照給醫師對照嬰兒大便卡。');
+  }
+  selStool=null; document.querySelectorAll('#stoolPicker .swatch').forEach(s=>s.classList.remove('sel'));
+  toast('已加入紀錄 ✓');
+}
+function renderLogs(){
+  const day=val('log-day')||todayStr();
+  const list=active.logs.filter(l=>l.time.slice(0,10)===day).sort((a,b)=>b.time.localeCompare(a.time));
+  let milk=0,feed=0,diaper=0;
+  list.forEach(l=>{ if(l.type==='餵奶'){feed++; milk+=parseFloat(l.amount)||0;} if(l.type==='尿布'||l.type==='排便')diaper++; });
+  document.getElementById('s-milk').textContent=Math.round(milk);
+  document.getElementById('s-feed').textContent=feed;
+  document.getElementById('s-diaper').textContent=diaper;
+  const el=document.getElementById('logList');
+  if(!list.length){ el.innerHTML='<div class="empty">這天還沒有紀錄</div>'; return; }
+  el.innerHTML=list.map(l=>{
+    const m=TYPE_META[l.type]||TYPE_META['備註'];
+    const unit=l.type==='餵奶'?'cc':(l.type==='體溫'?'°C':((l.type==='睡眠'||l.type==='哭鬧'||l.type==='親餵')?'分':''));
+    const dot=l.color?('<span class="cdot" style="background:'+l.color+'"></span>'):'';
+    const wn=l.warn?' ⚠️':'';
+    const main=dot+l.type+(l.amount?(' '+l.amount+unit):'')+(l.detail?('　'+l.detail):'')+wn;
+    const thumb=l.photo?('<div class="log-thumb" data-pid="'+l.id+'">'+(photos[l.id]?('<img src="'+photos[l.id]+'" onclick="viewPhoto(\''+l.id+'\')">'):'<span class="ph">📷</span>')+'</div>'):'';
+    return '<div class="log-item"><div class="log-ico" style="background:'+m.bg+'">'+m.ic+'</div>'+
+      '<div class="log-main"><div class="t">'+main+'</div>'+thumb+'</div>'+
+      '<div class="log-time">'+l.time.slice(11,16)+'</div>'+
+      '<button class="x-btn" onclick="delLog(\''+l.id+'\')">×</button></div>';
+  }).join('');
+  list.forEach(l=>{ if(l.photo && !photos[l.id]) fetchPhoto(l.id); });
+}
+function delLog(id){ active.logs=active.logs.filter(l=>l.id!==id); tombstone(id); if(photos[id]){ delete photos[id]; savePhotos(); } save(); renderLogs(); renderReminder(); renderChart(); renderMilk(); }
+
+/* ============ 提醒 / 倒數 ============ */
+function lastFeed(){
+  const f=active.logs.filter(l=>l.type==='餵奶').sort((a,b)=>b.time.localeCompare(a.time));
+  return f.length?f[0]:null;
+}
+function nextFeedTime(){
+  const lf=lastFeed(); if(!lf) return null;
+  const d=new Date(lf.time);
+  d.setMinutes(d.getMinutes()+Math.round(parseFloat(active.settings.feedInterval)*60));
+  return d;
+}
+function fmtDur(sec){
+  sec=Math.max(0,sec); const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  return h>0 ? (h+':'+pad(m)+':'+pad(s)) : (pad(m)+':'+pad(s));
+}
+function renderReminder(){
+  document.getElementById('intervalSel').value=String(active.settings.feedInterval);
+  document.getElementById('notifyBtn').textContent=active.settings.notify?'🔕 關閉通知':'🔔 開啟通知';
+  const lf=lastFeed(), nf=nextFeedTime();
+  document.getElementById('rmSub').innerHTML = lf
+    ? ('上次餵奶 '+lf.time.slice(11,16)+' ・ 下次建議 '+(nf?fmtHM(nf):'—'))
+    : '尚無餵奶紀錄，記一次奶就會開始倒數';
+  updateCountdown();
+}
+function updateCountdown(){
+  const el=document.getElementById('cdBig'); if(!el) return;
+  const nf=nextFeedTime();
+  if(!nf){ el.textContent='--:--'; el.classList.remove('over'); return; }
+  const diff=Math.round((nf.getTime()-Date.now())/1000);
+  if(diff>=0){ el.classList.remove('over'); el.textContent=fmtDur(diff); }
+  else { el.classList.add('over'); el.textContent='超過 '+fmtDur(-diff); }
+}
+function setInterval2(v){ active.settings.feedInterval=parseFloat(v); save(); renderReminder(); scheduleReminder(); }
+function afterFeed(){ renderReminder(); scheduleReminder(); }
+
+function toggleNotify(){
+  if(active.settings.notify){ active.settings.notify=false; save(); renderReminder(); scheduleReminder(); toast('已關閉通知'); return; }
+  if(!('Notification' in window)){ alert('這個瀏覽器不支援通知，請改用「加入手機鬧鐘」。'); return; }
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){ active.settings.notify=true; save(); renderReminder(); scheduleReminder(); toast('通知已開啟 🔔'); }
+    else alert('未取得通知權限。可到手機設定開啟，或改用「加入手機鬧鐘」。');
+  });
+}
+function scheduleReminder(){
+  clearTimeout(reminderTimer);
+  if(!active.settings.notify) return;
+  const nf=nextFeedTime(); if(!nf) return;
+  const ms=nf.getTime()-Date.now();
+  if(ms>0 && ms<24*3600*1000){ reminderTimer=setTimeout(fireReminder, ms); }
+}
+function fireReminder(){
+  const name=active.baby.name||'寶寶';
+  const title='🍼 該餵奶囉'; const body=name+' 距離上次餵奶已 '+active.settings.feedInterval+' 小時';
+  try{
+    if('serviceWorker' in navigator && navigator.serviceWorker.ready && Notification.permission==='granted'){
+      navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body:body, icon:'icon.svg', badge:'icon.svg', vibrate:[200,100,200], tag:'feed'}));
+    } else if(Notification.permission==='granted'){ new Notification(title,{body:body, icon:'icon.svg'}); }
+  }catch(e){}
+}
+
+/* 加入手機行事曆 / 鬧鐘 (.ics) */
+function icsLocal(d){ return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); }
+function addFeedAlarm(){
+  const nf=nextFeedTime();
+  if(!nf){ alert('請先記錄一次餵奶，才能設定下次提醒。'); return; }
+  const name=active.baby.name||'寶寶';
+  const end=new Date(nf.getTime()+15*60000);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//babybook//TW','CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT','UID:'+uid()+'@babybook','DTSTAMP:'+icsLocal(new Date()),
+    'DTSTART:'+icsLocal(nf),'DTEND:'+icsLocal(end),
+    'SUMMARY:🍼 該餵奶囉 - '+name,'DESCRIPTION:寶寶手帳餵奶提醒',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:該餵奶囉','TRIGGER:PT0S','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([ics],{type:'text/calendar'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='餵奶提醒_'+fmtHM(nf).replace(':','')+'.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('已產生提醒，請選擇加入行事曆');
+}
+
+/* ============ 疫苗 ============ */
+function renderVac(){
+  const hasB=!!active.baby.birthDate, today=todayStr();
+  let done=0,over=0,soon=0;
+  const rows=[...VACCINES].sort((a,b)=>a.off-b.off).map(v=>{
+    const rec=active.vaccines[v.id]||{};
+    const due=hasB?addMonths(active.baby.birthDate, v.off):null;
+    let pill='';
+    if(rec.done){ done++; pill='<span class="pill done">已完成</span>'; }
+    else if(due){
+      const diff=(new Date(due)-new Date(today))/86400000;
+      if(diff<0){ over++; pill='<span class="pill over">已過期</span>'; }
+      else if(diff<=30){ soon++; pill='<span class="pill soon">即將到</span>'; }
+      else pill='<span class="pill up">未來</span>';
+    }
+    return '<div class="vac-item">'+
+      '<input type="checkbox" class="vac-check" '+(rec.done?'checked':'')+' onchange="toggleVac(\''+v.id+'\',this.checked)">'+
+      '<div class="vac-info"><div class="vac-name">'+v.name+(v.self?' <span class="badge" style="background:#efe6fb;color:#8a5cc4">自費</span>':'')+'</div>'+
+        '<div class="vac-meta">'+v.age+(v.note?(' · '+v.note):'')+(due?(' · 建議 '+due):'')+'</div>'+
+        '<div style="margin-top:5px">'+pill+'</div>'+
+        '<div class="vac-dates">'+
+          '<label>預約<input type="date" value="'+(rec.booked||'')+'" onchange="setVacField(\''+v.id+'\',\'booked\',this.value)"></label>'+
+          '<label>接種<input type="date" value="'+(rec.date||'')+'" onchange="setVacField(\''+v.id+'\',\'date\',this.value)"></label>'+
+        '</div></div></div>';
+  }).join('');
+  document.getElementById('vacList').innerHTML = hasB ? rows : '<div class="empty">請先在「寶寶」頁設定出生日期，即可自動排出接種時間。</div>'+rows;
+  document.getElementById('vacSummary').innerHTML=
+    '<div class="stat"><div class="num" style="color:var(--green)">'+done+'</div><div class="lbl">已完成</div></div>'+
+    '<div class="stat"><div class="num" style="color:var(--amber)">'+soon+'</div><div class="lbl">一個月內</div></div>'+
+    '<div class="stat"><div class="num" style="color:var(--red)">'+over+'</div><div class="lbl">已過期</div></div>';
+}
+function toggleVac(id,checked){ const r=active.vaccines[id]||{}; r.done=checked; if(checked&&!r.date) r.date=todayStr(); active.vaccines[id]=r; save(); renderVac(); }
+function setVacField(id,field,v){ const r=active.vaccines[id]||{}; r[field]=v; if(field==='date'&&v) r.done=true; active.vaccines[id]=r; save(); renderVac(); }
+
+/* ============ 奶量趨勢圖 ============ */
+function milkByDay(days){
+  const arr=[];
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const key=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    const total=active.logs.filter(l=>l.type==='餵奶'&&l.time.slice(0,10)===key).reduce((s,l)=>s+(parseFloat(l.amount)||0),0);
+    arr.push({label:(d.getMonth()+1)+'/'+d.getDate(), total:Math.round(total)});
+  }
+  return arr;
+}
+function setChart(d){ chartDays=d; document.getElementById('seg7').classList.toggle('on',d===7); document.getElementById('seg14').classList.toggle('on',d===14); renderChart(); }
+function renderChart(){
+  const arr=milkByDay(chartDays);
+  const vals=arr.map(a=>a.total);
+  const max=Math.max(60, ...vals);
+  const W=340, H=170, top=14, bottom=22, padX=4;
+  const n=arr.length, slot=(W-padX*2)/n, bw=Math.min(slot*0.64, 26), chartH=H-top-bottom;
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">';
+  svg+='<line x1="'+padX+'" y1="'+(top+chartH)+'" x2="'+(W-padX)+'" y2="'+(top+chartH)+'" stroke="#f0dde3" stroke-width="1"/>';
+  arr.forEach((a,i)=>{
+    const x=padX+slot*i+(slot-bw)/2;
+    const bh=max>0?chartH*a.total/max:0;
+    const y=top+chartH-bh;
+    const last=(i===n-1);
+    svg+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,bh).toFixed(1)+'" rx="3" fill="'+(last?'#ff6b95':'#ffb3c1')+'"/>';
+    if(a.total>0 && (last || n<=7)) svg+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-3).toFixed(1)+'" font-size="9" fill="#9a8d92" text-anchor="middle">'+a.total+'</text>';
+    if(n<=7 || i%2===0) svg+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-7)+'" font-size="9" fill="#b9a8ae" text-anchor="middle">'+a.label+'</text>';
+  });
+  svg+='</svg>';
+  document.getElementById('chartWrap').innerHTML=svg;
+  const sum=vals.reduce((s,v)=>s+v,0), avg=Math.round(sum/n);
+  document.getElementById('chartInfo').innerHTML='近 '+chartDays+' 天平均每日 <b style="color:var(--pink)">'+avg+' cc</b> ・ 今日 '+vals[n-1]+' cc';
+}
+
+/* ============ 母乳庫存 ============ */
+function addStock(){
+  const t=val('inv-time')||nowLocal(), amt=parseFloat(val('inv-amount'));
+  if(isNaN(amt)||amt<=0){ alert('請輸入奶量'); return; }
+  active.inventory.push({id:uid(), time:t, amount:amt, storage:val('inv-storage')});
+  save(); set('inv-amount',''); set('inv-time',nowLocal()); renderStock(); toast('已入庫 '+amt+'cc');
+}
+function stockExpiry(it){
+  const t=new Date(it.time);
+  if(it.storage==='室溫') t.setHours(t.getHours()+4);
+  else if(it.storage==='冷藏') t.setDate(t.getDate()+4);
+  else t.setMonth(t.getMonth()+6);
+  return t;
+}
+function useStock(id){ active.inventory=active.inventory.filter(s=>s.id!==id); tombstone(id); save(); renderStock(); toast('已用掉'); }
+function renderStock(){
+  const list=[...active.inventory].sort((a,b)=>stockExpiry(a)-stockExpiry(b));
+  const total=list.reduce((s,i)=>s+i.amount,0);
+  const cold=list.filter(i=>i.storage==='冷藏').reduce((s,i)=>s+i.amount,0);
+  const freeze=list.filter(i=>i.storage==='冷凍').reduce((s,i)=>s+i.amount,0);
+  document.getElementById('stockTotal').innerHTML=
+    '<div class="stat"><div class="num">'+Math.round(total)+'</div><div class="lbl">總庫存 cc</div></div>'+
+    '<div class="stat"><div class="num" style="color:var(--blue)">'+Math.round(cold)+'</div><div class="lbl">冷藏 cc</div></div>'+
+    '<div class="stat"><div class="num" style="color:#5566c4">'+Math.round(freeze)+'</div><div class="lbl">冷凍 cc</div></div>';
+  const el=document.getElementById('stockList');
+  if(!list.length){ el.innerHTML='<div class="empty">尚無庫存，按上方「入庫」新增</div>'; return; }
+  const now=new Date();
+  el.innerHTML=list.map(it=>{
+    const exp=stockExpiry(it), expired=now>exp;
+    const cls=it.storage==='冷藏'?'cold':(it.storage==='冷凍'?'freeze':'room');
+    const expTxt=it.storage==='室溫'?(pad(exp.getMonth()+1)+'/'+pad(exp.getDate())+' '+fmtHM(exp)):(pad(exp.getMonth()+1)+'/'+pad(exp.getDate()));
+    return '<div class="log-item"><div class="log-ico" style="background:#eef4f9">🍼</div>'+
+      '<div class="log-main"><div class="t">'+it.amount+'cc <span class="badge '+cls+'">'+it.storage+'</span>'+(expired?' <span class="pill over">已過期</span>':'')+'</div>'+
+      '<div class="d">擠 '+it.time.slice(5,16).replace('T',' ')+' ・ 建議 '+expTxt+' 前用完</div></div>'+
+      '<button class="btn ghost sm" onclick="useStock(\''+it.id+'\')">用掉</button></div>';
+  }).join('');
+}
+
+/* ============ 奶量參考 ============ */
+function renderMilk(){
+  const am=ageMonthsFloat();
+  document.querySelector('#milkTable tbody').innerHTML=MILK.map(r=>{
+    const now=(am!=null && am>=r.min && am<r.max);
+    return '<tr class="'+(now?'now':'')+'"><td>'+r.age+'</td><td>'+r.cc+'</td><td>'+r.gap+'</td><td>'+r.times+'</td></tr>';
+  }).join('');
+  const list=active.logs.filter(l=>l.time.slice(0,10)===todayStr()&&l.type==='餵奶');
+  const total=list.reduce((s,l)=>s+(parseFloat(l.amount)||0),0);
+  document.getElementById('milkToday').innerHTML= list.length
+    ? ('📊 今日已喝 <b>'+Math.round(total)+' cc</b> ・ 共 '+list.length+' 次 ・ 平均每次約 '+Math.round(total/list.length)+'cc')
+    : '今天還沒有餵奶紀錄，去「紀錄」頁加一筆吧。';
+}
+
+/* ============ 發展 ============ */
+function renderDev(){
+  const am=ageMonthsFloat();
+  const cur = am!=null ? STAGES.find(s=>am>=s.min && am<s.max) : null;
+  document.getElementById('devNow').innerHTML = cur
+    ? ('👶 寶寶目前約 <b>'+ageLabel()+'</b>，正處於「'+cur.name+'」階段，已自動標示。')
+    : '設定出生日期後，會自動標示目前所在的發展階段。';
+  document.getElementById('stageList').innerHTML=STAGES.map(s=>{
+    const now=cur&&cur.name===s.name;
+    return '<div class="stage'+(now?' now':'')+'"><div class="stage-h">'+s.name+
+      ' <span class="age">'+s.age+'</span>'+(now?' <span class="tag">現在</span>':'')+'</div>'+
+      '<ul>'+s.items.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>';
+  }).join('');
+}
+
+/* ============ 備份 ============ */
+function exportObj(){ return Object.assign({}, data, {_photos:photos}); }
+function exportData(){
+  const name=(active.baby.name||'baby')+'_'+todayStr();
+  const blob=new Blob([JSON.stringify(exportObj(),null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='寶寶手帳_'+name+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  toast('已匯出備份檔（含照片）');
+}
+function importData(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>applyImport(r.result); r.readAsText(f); e.target.value=''; }
+function importFromText(){ applyImport(document.getElementById('dataText').value); }
+function applyImport(txt){
+  try{
+    const o=JSON.parse(txt); if(!o||typeof o!=='object') throw 0;
+    let imported;
+    if(Array.isArray(o.babies)){
+      // 新多寶寶格式：直接採用
+      imported={ schemaVersion:2, babies:o.babies, activeBabyId:o.activeBabyId||'', deleted:o.deleted||{}, _updatedAt:o._updatedAt||Date.now() };
+    } else {
+      // 舊單寶寶格式：包成一個寶寶
+      const b0=blankBaby();
+      b0.baby=o.baby||{}; b0.measurements=o.measurements||[]; b0.vaccines=o.vaccines||{}; b0.checkups=o.checkups||{};
+      b0.logs=o.logs||[]; b0.inventory=o.inventory||[]; b0.tasks=o.tasks||[];
+      b0.settings=Object.assign({feedInterval:3,notify:false}, o.settings||{}); b0._u=o._updatedAt||Date.now();
+      imported={ schemaVersion:2, babies:[b0], activeBabyId:b0.id, deleted:o.deleted||{}, _updatedAt:o._updatedAt||Date.now() };
+    }
+    try{ localStorage.setItem(KEY, JSON.stringify(imported)); }catch(e){}
+    data=load();                       // 重用冪等補齊
+    if(o._photos && typeof o._photos==='object'){ photos=o._photos; savePhotos(); }
+    setActive(data.activeBabyId);
+    save(); renderAll(); scheduleReminder(); toast('匯入成功 ✓');
+  }catch(e){ alert('匯入失敗，檔案格式不正確'); }
+}
+function copyData(){
+  const txt=JSON.stringify(exportObj(),null,2); document.getElementById('dataText').value=txt;
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('已複製到剪貼簿'),()=>{}); else toast('已顯示於下方文字框');
+}
+function resetAll(){ if(confirm('確定要清除全部資料嗎？此動作無法復原，建議先匯出備份。')){ data=blank(); photos={}; savePhotos(); setActive(data.activeBabyId); save(); renderAll(); scheduleReminder(); toast('已清除'); } }
+
+/* ============ 共用 ============ */
+let toastTimer;
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast';
+    t.style.cssText='position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(58,58,58,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:99;transition:opacity .3s;max-width:90%;text-align:center';
+    document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.opacity='0',1700);
+}
+/* ============ 行政/補助待辦 ============ */
+function addDays(dateStr, days){ const d=new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+days); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function ensureTasks(){
+  if(!active.baby.birthDate) return;
+  let changed=false;
+  PRESET_TASKS.forEach(p=>{
+    if(!active.tasks.some(t=>t.id===p.id)){
+      active.tasks.push({id:p.id, name:p.name, due:addDays(active.baby.birthDate,p.offsetDays), done:false, desc:p.desc, link:p.link, custom:false, _u:Date.now()});
+      changed=true;
+    }
+  });
+  if(changed) save();
+}
+function regenTasks(){
+  if(!active.baby.birthDate){ alert('請先在「寶寶」頁設定出生日期'); return; }
+  PRESET_TASKS.forEach(p=>{
+    const t=active.tasks.find(x=>x.id===p.id), due=addDays(active.baby.birthDate,p.offsetDays);
+    if(t){ t.due=due; t._u=Date.now(); } else active.tasks.push({id:p.id,name:p.name,due,done:false,desc:p.desc,link:p.link,custom:false,_u:Date.now()});
+  });
+  save(); renderTodo(); toast('已依出生日重設日期');
+}
+function addCustomTask(){
+  const n=val('todoName'); if(!n){ alert('請輸入事項'); return; }
+  active.tasks.push({id:'c'+uid(), name:n, due:val('todoDue'), done:false, custom:true, _u:Date.now()});
+  save(); set('todoName',''); set('todoDue',''); renderTodo(); toast('已新增待辦');
+}
+function toggleTask(id,ck){ const t=active.tasks.find(x=>x.id===id); if(!t) return; t.done=ck; if(ck&&!t.doneDate)t.doneDate=todayStr(); t._u=Date.now(); save(); renderTodo(); }
+function setTaskDue(id,d){ const t=active.tasks.find(x=>x.id===id); if(!t) return; t.due=d; t._u=Date.now(); save(); renderTodo(); }
+function delTask(id){ active.tasks=active.tasks.filter(x=>x.id!==id); tombstone(id); save(); renderTodo(); }
+function setCounty(v){ localStorage.setItem('babyRecord_county', v); }
+function addTaskAlarm(id){
+  const t=active.tasks.find(x=>x.id===id); if(!t||!t.due){ alert('此待辦沒有到期日'); return; }
+  const d=new Date(t.due+'T09:00:00'), end=new Date(d.getTime()+30*60000);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//babybook//TW','CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT','UID:'+uid()+'@babybook','DTSTAMP:'+icsLocal(new Date()),
+    'DTSTART:'+icsLocal(d),'DTEND:'+icsLocal(end),
+    'SUMMARY:🏛️ '+t.name,'DESCRIPTION:'+(t.desc||'寶寶手帳待辦提醒'),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t.name,'TRIGGER:PT0S','END:VALARM',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t.name+'（剩3天）','TRIGGER:-P3D','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([ics],{type:'text/calendar'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='待辦_'+t.name+'.ics'; document.body.appendChild(a); a.click(); a.remove();
+  toast('已產生提醒，請加入行事曆');
+}
+function renderTodo(){
+  const sel=document.getElementById('countySel');
+  if(sel && !sel.dataset.built){ sel.innerHTML='<option value="">（選擇縣市）</option>'+COUNTIES.map(c=>'<option>'+c+'</option>').join(''); sel.dataset.built='1'; }
+  if(sel) sel.value=localStorage.getItem('babyRecord_county')||'';
+  const today=todayStr();
+  const list=[...active.tasks].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  let todo=0,soon=0,over=0;
+  const el=document.getElementById('todoList');
+  if(!list.length){
+    el.innerHTML='<div class="empty">'+(active.baby.birthDate?'目前沒有待辦':'請先到「寶寶」頁設定出生日期，會自動帶出報戶口、健保加保等待辦。')+'</div>';
+  } else {
+    el.innerHTML=list.map(t=>{
+      let pill='';
+      if(t.done){ pill='<span class="pill done">已完成</span>'; }
+      else { todo++;
+        if(t.due){ const diff=Math.ceil((new Date(t.due)-new Date(today))/86400000);
+          if(diff<0){ over++; pill='<span class="pill over">已過期</span>'; }
+          else if(diff<=14){ soon++; pill='<span class="pill soon">'+diff+'天內</span>'; }
+          else pill='<span class="pill up">'+diff+'天後</span>';
+        } else pill='<span class="pill up">無日期</span>';
+      }
+      return '<div class="vac-item">'+
+        '<input type="checkbox" class="vac-check" '+(t.done?'checked':'')+' onchange="toggleTask(\''+t.id+'\',this.checked)">'+
+        '<div class="vac-info"><div class="vac-name">'+t.name+'</div>'+
+          (t.desc?'<div class="vac-meta">'+t.desc+'</div>':'')+
+          (t.link?'<div class="tlink">📍 '+t.link+'</div>':'')+
+          '<div style="margin-top:6px">'+pill+' <button class="btn gray sm" style="padding:4px 9px;font-size:12px;width:auto" onclick="addTaskAlarm(\''+t.id+'\')">📅 行事曆</button>'+(t.custom?(' <button class="x-btn" onclick="delTask(\''+t.id+'\')">×</button>'):'')+'</div>'+
+        '</div>'+
+        '<input type="date" class="vac-date" value="'+(t.due||'')+'" onchange="setTaskDue(\''+t.id+'\',this.value)"></div>';
+    }).join('');
+  }
+  document.getElementById('todoSummary').innerHTML=
+    '<div class="stat"><div class="num">'+todo+'</div><div class="lbl">待完成</div></div>'+
+    '<div class="stat"><div class="num" style="color:var(--amber)">'+soon+'</div><div class="lbl">14天內</div></div>'+
+    '<div class="stat"><div class="num" style="color:var(--red)">'+over+'</div><div class="lbl">已過期</div></div>';
+}
+
+/* ============ 兒童健檢 ============ */
+function renderCheckups(){
+  const am=ageMonthsFloat(); const el=document.getElementById('checkupList');
+  el.innerHTML=CHECKUPS.map(c=>{
+    const rec=active.checkups[c.id]||{}; let pill='';
+    if(rec.done) pill='<span class="pill done">已完成</span>';
+    else if(am==null) pill='<span class="pill up">未設定生日</span>';
+    else if(am<c.minM) pill='<span class="pill up">未到</span>';
+    else if(am<=c.maxM) pill='<span class="pill soon">建議現在</span>';
+    else pill='<span class="pill over">已過建議期</span>';
+    return '<div class="vac-item">'+
+      '<input type="checkbox" class="vac-check" '+(rec.done?'checked':'')+' onchange="toggleCheckup(\''+c.id+'\',this.checked)">'+
+      '<div class="vac-info"><div class="vac-name">'+c.name+'</div><div class="vac-meta">建議 '+c.note+'</div>'+
+        '<div style="margin-top:5px">'+pill+'</div></div>'+
+      '<input type="date" class="vac-date" value="'+(rec.date||'')+'" onchange="setCheckupDate(\''+c.id+'\',this.value)"></div>';
+  }).join('');
+}
+function toggleCheckup(id,ck){ const r=active.checkups[id]||{}; r.done=ck; if(ck&&!r.date)r.date=todayStr(); active.checkups[id]=r; save(); renderCheckups(); }
+function setCheckupDate(id,d){ const r=active.checkups[id]||{}; r.date=d; active.checkups[id]=r; save(); renderCheckups(); }
+
+/* ============ 生長曲線 ============ */
+function setGrowth(m){ growthMetric=m; document.getElementById('gsegW').classList.toggle('on',m==='weight'); document.getElementById('gsegH').classList.toggle('on',m==='height'); renderGrowth(); }
+function babyAgeMonthsAt(dateStr){ if(!active.baby.birthDate||!dateStr) return null; return (new Date(dateStr+'T00:00:00')-new Date(active.baby.birthDate+'T00:00:00'))/(86400000*30.4375); }
+function interpAt(ref,m){ if(m<=ref[0].m) return ref[0]; const L=ref.length; if(m>=ref[L-1].m) return ref[L-1];
+  for(let i=0;i<L-1;i++){ const a=ref[i],b=ref[i+1]; if(m>=a.m&&m<=b.m){ const t=(m-a.m)/(b.m-a.m); return {p3:a.p3+(b.p3-a.p3)*t,p50:a.p50+(b.p50-a.p50)*t,p97:a.p97+(b.p97-a.p97)*t}; } } return ref[L-1]; }
+function renderGrowth(){
+  const wrap=document.getElementById('growthWrap'); if(!wrap) return;
+  const sex=active.baby.gender==='女寶寶'?'girl':'boy';
+  const ref=GROWTH[growthMetric][sex];
+  const field=growthMetric==='weight'?'w':'h', unit=growthMetric==='weight'?'kg':'cm', xmax=36;
+  let pts=(active.measurements||[]).map(me=>{ const m=babyAgeMonthsAt(me.date), v=parseFloat(me[field]); return (m!=null&&m>=0&&m<=xmax&&!isNaN(v))?{m,v}:null; }).filter(Boolean);
+  if(active.baby.birthDate){ const bv=parseFloat(growthMetric==='weight'?active.baby.weight:active.baby.height); if(!isNaN(bv)) pts.push({m:0,v:bv}); }
+  pts.sort((a,b)=>a.m-b.m);
+  const W=340,H=210,padL=30,padR=8,padT=10,padB=20;
+  const ymin=ref[0].p3*0.85, ymax=ref[ref.length-1].p97*1.05;
+  const X=m=>padL+(W-padL-padR)*(m/xmax), Y=v=>padT+(H-padT-padB)*(1-(v-ymin)/(ymax-ymin));
+  const poly=(k,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+ref.map(r=>X(r.m).toFixed(1)+','+Y(r[k]).toFixed(1)).join(' ')+'"/>';
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';
+  [0,6,12,18,24,30,36].forEach(mm=>{ svg+='<line x1="'+X(mm).toFixed(1)+'" y1="'+padT+'" x2="'+X(mm).toFixed(1)+'" y2="'+(H-padB)+'" stroke="#f3eef0"/>'+'<text x="'+X(mm).toFixed(1)+'" y="'+(H-6)+'" font-size="9" fill="#b9a8ae" text-anchor="middle">'+mm+'月</text>'; });
+  svg+=poly('p97','#7cc0e8')+poly('p50','#ff8fab')+poly('p3','#c9b3e0');
+  if(pts.length){ svg+='<polyline fill="none" stroke="#e8556d" stroke-width="1.6" points="'+pts.map(p=>X(p.m).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')+'"/>'; pts.forEach(p=>{ svg+='<circle cx="'+X(p.m).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.2" fill="#e8556d"/>'; }); }
+  svg+='</svg>'; wrap.innerHTML=svg;
+  const info=document.getElementById('growthInfo');
+  if(!active.baby.birthDate){ info.textContent='設定出生日期與生長紀錄後，會標出寶寶的位置。'; return; }
+  if(!pts.length){ info.textContent='到「生長紀錄」新增體重/身高，就會在圖上標出寶寶。'; return; }
+  const last=pts[pts.length-1], r=interpAt(ref,last.m); let band;
+  if(last.v<r.p3) band='低於 P3，建議諮詢醫師';
+  else if(last.v<r.p50) band='約 P3–P50（正常偏小）';
+  else if(last.v<r.p97) band='約 P50–P97（正常偏大）';
+  else band='高於 P97，建議諮詢醫師';
+  info.innerHTML='最新：'+last.v+unit+'（約 '+Math.round(last.m)+' 個月）・ '+band;
+}
+
+/* ============ 親餵計時 ============ */
+function bfStart(side){
+  const cur=active.bf;
+  if(cur){ const prevSide=cur.side; bfStopInternal(); if(prevSide===side){ renderBf(); return; } }
+  active.bf={side, start:Date.now()}; save(); renderBf();
+}
+function bfStopInternal(){
+  if(!active.bf) return;
+  const mins=Math.max(1, Math.round((Date.now()-active.bf.start)/60000));
+  active.logs.push({id:uid(), time:nowLocal(), type:'親餵', amount:mins, detail:active.bf.side+'邊'});
+  active.lastBfSide=active.bf.side; active.bf=null; save(); renderLogs(); toast('已記錄親餵 '+mins+' 分');
+}
+function bfTick(){ if(active&&active.bf) renderBfClock(); }
+function renderBfClock(){ const el=document.getElementById('bfClock'); if(!el) return; const b=active&&active.bf; if(b){ const s=Math.max(0,Math.floor((Date.now()-b.start)/1000)); el.textContent=pad(Math.floor(s/60))+':'+pad(s%60); } else el.textContent='00:00'; }
+function renderBf(){
+  const L=document.getElementById('bfL'); if(!L) return; const b=active&&active.bf;
+  L.classList.toggle('run', !!(b&&b.side==='左'));
+  document.getElementById('bfR').classList.toggle('run', !!(b&&b.side==='右'));
+  const last=active&&active.lastBfSide;
+  document.getElementById('bfNext').textContent = b ? ('正在親餵：'+b.side+'邊（再按一次停止並記錄）') : (last?('上次：'+last+'邊 ・ 建議下次從 '+(last==='左'?'右':'左')+'邊開始'):'點左或右邊開始計時');
+  renderBfClock();
+}
+
+/* ============ 寶寶切換器 ============ */
+function renderBabySwitcher(){ const n=document.getElementById('swName'); if(!n) return; n.textContent=active.baby.name||'未命名寶寶'; document.getElementById('swDot').style.background=active.color||'#fff'; }
+function babyAgeLabelFor(b){ if(!b.baby.birthDate) return ''; const bd=new Date(b.baby.birthDate+'T00:00:00'); let days=Math.floor((new Date()-bd)/86400000); if(days<0) return '尚未出生'; if(days<31) return '出生 '+days+' 天'; let months=Math.floor(days/30.4375); const y=Math.floor(months/12),rm=months%12; if(months<24) return months+' 個月'; return y+' 歲'+(rm?(' '+rm+' 個月'):''); }
+function toggleBabyMenu(){ const m=document.getElementById('babyMenu'); if(m.style.display==='block'){ m.style.display='none'; return; }
+  m.innerHTML=data.babies.map(b=>{ const on=b.id===active.id; const age=b.baby.birthDate?babyAgeLabelFor(b):'未設定生日';
+    return '<div onclick="switchBaby(\''+b.id+'\')" style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;cursor:pointer;'+(on?'background:#fff0f4;':'')+'">'+
+      '<span style="width:12px;height:12px;border-radius:50%;background:'+(b.color||'#ccc')+'"></span>'+
+      '<div style="flex:1"><div style="font-weight:700;font-size:14px">'+(b.baby.name||'未命名寶寶')+(on?' ✓':'')+'</div>'+
+      '<div style="font-size:11px;color:var(--muted)">'+age+'</div></div></div>'; }).join('')+
+    '<div onclick="onAddBaby()" style="padding:9px 10px;border-top:1px solid var(--line);color:var(--pink);font-weight:700;cursor:pointer">＋ 新增寶寶</div>';
+  m.style.display='block'; }
+function switchBaby(id){ document.getElementById('babyMenu').style.display='none'; if(id===active.id) return; setActive(id); scheduleReminder(); renderAll(); }
+function onAddBaby(){ document.getElementById('babyMenu').style.display='none'; newBaby(); go('baby'); toast('已新增寶寶，請填寫基本資料'); }
+function onDelBaby(){ const nm=active.baby.name||'這個寶寶';
+  if(data.babies.length<=1){ if(!confirm('這是唯一的寶寶，刪除後會清空成全新空白寶寶。建議先匯出備份。確定？')) return; }
+  else { if(!confirm('確定刪除「'+nm+'」？將一併刪除其所有紀錄與照片，無法復原。建議先匯出備份。')) return; }
+  delBaby(active.id); go('baby'); toast('已刪除寶寶'); }
+
+function renderAll(){ if(!active) setActive(data.activeBabyId); renderBabySwitcher(); renderBaby(); renderLogs(); renderReminder(); renderVac(); renderCheckups(); renderChart(); renderStock(); renderMilk(); renderGrowth(); renderDev(); renderTodo(); renderBf(); renderSync(); }
+
+/* ============ 初始化 ============ */
+(function init(){
+  setActive(data.activeBabyId);
+  set('log-day',todayStr()); set('m-date',todayStr());
+  set('l-time',nowLocal()); set('inv-time',nowLocal());
+  buildStool(); onTypeChange(); ensureTasks(); renderAll();
+  // 點 header 切換器外面就關閉下拉選單
+  document.addEventListener('click',function(e){ const m=document.getElementById('babyMenu'); if(!m||m.style.display!=='block') return; if(e.target.closest('#babyMenu')||e.target.closest('#babySwitcher')) return; m.style.display='none'; });
+  setInterval(()=>{ updateCountdown(); bfTick(); },1000);
+  scheduleReminder();
+  // 切回前景時重新排程，並補一次倒數與同步
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ renderReminder(); scheduleReminder(); if(syncCode) syncNow(false); } });
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+  // 家庭同步：啟動時拉一次，之後每 20 秒自動同步
+  renderSync();
+  if(syncCode) syncNow(false);
+  setInterval(()=>{ if(syncCode && !document.hidden) syncNow(false); }, 20000);
+})();
+</script>
+</body>
+</html>

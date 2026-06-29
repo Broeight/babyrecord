@@ -1,0 +1,9 @@
+{
+  "name": "babyrecord",
+  "version": "1.0.0",
+  "private": true,
+  "description": "寶寶手帳 - 家庭同步後端",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

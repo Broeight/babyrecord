@@ -1,0 +1,18 @@
+# 相依套件（用 npm install 還原）
+node_modules/
+
+# Netlify CLI 建置暫存/狀態
+.netlify/
+
+# 本機工具/編輯器設定
+.claude/
+.vscode/
+.idea/
+
+# LOOP 工作區的備份檔（git 本身就是歷史，不需另存備份）
+.loop/*.backup-*
+
+# 雜項
+*.log
+.DS_Store
+Thumbs.db

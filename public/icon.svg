@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc1cf"/>
+      <stop offset="1" stop-color="#ff8fab"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- 奶瓶 -->
+  <g transform="translate(256 268) rotate(18)">
+    <!-- 奶嘴 -->
+    <rect x="-26" y="-186" width="52" height="34" rx="14" fill="#fff3d6"/>
+    <rect x="-40" y="-156" width="80" height="26" rx="13" fill="#ffe7a8"/>
+    <!-- 瓶身 -->
+    <rect x="-60" y="-132" width="120" height="252" rx="46" fill="#ffffff"/>
+    <!-- 奶量刻度 -->
+    <line x1="-30" y1="-86" x2="30" y2="-86" stroke="#ffd0dc" stroke-width="9" stroke-linecap="round"/>
+    <line x1="-30" y1="-46" x2="30" y2="-46" stroke="#ffd0dc" stroke-width="9" stroke-linecap="round"/>
+    <!-- 牛奶 -->
+    <path d="M-60 6 q60 -34 120 0 v68 a46 46 0 0 1 -46 46 h-28 a46 46 0 0 1 -46 -46 z" fill="#fff0f4"/>
+    <!-- 愛心 -->
+    <path d="M0 96 c-26 -22 -46 -36 -46 -58 a20 20 0 0 1 38 -10 a20 20 0 0 1 38 10 c0 22 -20 36 -30 58 z" fill="#ff8fab" transform="translate(0 -8) scale(.62)"/>
+  </g>
+</svg>

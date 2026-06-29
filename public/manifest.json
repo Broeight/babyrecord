@@ -1,0 +1,15 @@
+{
+  "name": "寶寶手帳",
+  "short_name": "寶寶手帳",
+  "description": "嬰兒成長、餵奶、疫苗、母乳庫存與提醒記錄",
+  "lang": "zh-Hant",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff5f7",
+  "theme_color": "#ffb3c1",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
